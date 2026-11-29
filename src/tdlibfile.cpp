@@ -401,5 +401,28 @@ void TDLibFile::updateFileInfo(const QVariantMap &file)
             infoMap = file;
             queueSignal(SignalFileInfoChanged);
         }
+    } else if (id != 0 || !path.isEmpty()) {
+        // 4.1.1: «nessun file» (p.es. photoData: {} per un utente senza foto) prima veniva
+        // IGNORATO e restava il file precedente: nello schermo della chiamata chi non ha
+        // foto mostrava l'avatar dell'ultima persona chiamata (segnalazione di un utente).
+        // Ora si torna allo stato vuoto, come un TDLibFile appena creato.
+        LOG("File cleared, was" << id);
+        id = 0;                       queueSignal(SignalIdChanged);
+        expected_size = 0;            queueSignal(SignalExpectedSizeChanged);
+        size = 0;                     queueSignal(SignalSizeChanged);
+        download_offset = 0;          queueSignal(SignalDownloadOffsetChanged);
+        downloaded_prefix_size = 0;   queueSignal(SignalDownloadedPrefixSizeChanged);
+        downloaded_size = 0;          queueSignal(SignalDownloadedSizeChanged);
+        can_be_deleted = false;       queueSignal(SignalCanBeDeletedChanged);
+        can_be_downloaded = false;    queueSignal(SignalCanBeDownloadedChanged);
+        is_downloading_active = false;    queueSignal(SignalDownloadingActiveChanged);
+        is_downloading_completed = false; queueSignal(SignalDownloadingCompletedChanged);
+        path.clear();                 queueSignal(SignalPathChanged);
+        uploaded_size = 0;            queueSignal(SignalUploadedSizeChanged);
+        is_uploading_active = false;  queueSignal(SignalUploadingActiveChanged);
+        is_uploading_completed = false;   queueSignal(SignalUploadingCompletedChanged);
+        remote_id.clear();            queueSignal(SignalRemoteIdChanged);
+        unique_id.clear();            queueSignal(SignalUniqueIdChanged);
+        infoMap = QVariantMap();      queueSignal(SignalFileInfoChanged);
     }
 }
