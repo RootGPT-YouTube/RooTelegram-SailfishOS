@@ -507,9 +507,31 @@ ListItem {
     // Traducibile se ha testo (messageText) OPPURE una didascalia (foto/video/
     // ecc. → content.caption). Prima il gate guardava solo content.text.text,
     // quindi le didascalie dei media non erano traducibili (#13).
+    // 4.1 #3: anche gli articoli (messageRichMessage), che non hanno ne' testo ne' didascalia.
+    readonly property bool isRichMessage: !!(myMessage && myMessage.content
+        && myMessage.content['@type'] === "messageRichMessage" && myMessage.content.message)
     readonly property bool hasTranslatableText: !!(myMessage && myMessage.content
         && ((myMessage.content.text && myMessage.content.text.text)
-            || (myMessage.content.caption && myMessage.content.caption.text)))
+            || (myMessage.content.caption && myMessage.content.caption.text)
+            || isRichMessage))
+    // L'articolo tradotto e' HTML di pageBlocksToText (titoli con <span style>): serve RichText.
+    property bool translatedIsRich: false
+
+    // 4.1 #2, «Traduci la chat»: i messaggi ricevuti si mostrano gia' tradotti, al posto
+    // dell'originale (come Telegram per Android). Gli articoli usano il riquadro 🌐.
+    readonly property bool chatTranslateApplies: !!(page && page.chatTranslateOn && myMessage
+                                                    && !myMessage.is_outgoing && hasTranslatableText)
+    readonly property var chatTranslatedText: (chatTranslateApplies && !isRichMessage)
+                                              ? page.chatTranslationFor(myMessage.id, page.chatTranslationsVersion) : null
+    function applyChatTranslation() {
+        if (!chatTranslateApplies) return;
+        if (isRichMessage) {
+            if (translatedText === "" && !translating) translateMessage();
+        } else {
+            page.requestChatTranslation(myMessage);
+        }
+    }
+    onChatTranslateAppliesChanged: applyChatTranslation()
 
     // Trascrizione vocale (Premium): letta direttamente dal messaggio (reattiva agli
     // updateMessageContent). Pending = in corso, Text = pronta.
@@ -521,7 +543,11 @@ ListItem {
     function translateMessage() {
         translating = true
         translatedText = ""
-        tdLibWrapper.translateMessageText(page.chatInformation.id, myMessage.id, page.translateTargetLanguage)
+        if (isRichMessage) {
+            tdLibWrapper.translateMessageRichMessage(page.chatInformation.id, myMessage.id, page.translateTargetLanguage)
+        } else {
+            tdLibWrapper.translateMessageText(page.chatInformation.id, myMessage.id, page.translateTargetLanguage)
+        }
     }
 
     // True quando il messaggio fa parte di un album multimediale TDLib
@@ -1019,7 +1045,15 @@ ListItem {
         onMessageTextTranslated: {
             if (chatId === page.chatInformation.id && messageId === myMessage.id) {
                 messageListItem.translating = false
+                messageListItem.translatedIsRich = false
                 messageListItem.translatedText = translatedText
+            }
+        }
+        onMessageRichMessageTranslated: {
+            if (chatId === page.chatInformation.id && messageId === myMessage.id) {
+                messageListItem.translating = false
+                messageListItem.translatedIsRich = true
+                messageListItem.translatedText = Emoji.emojify(Functions.pageBlocksToText(richMessage.blocks, false), Theme.fontSizeSmall)
             }
         }
         onMessagePropertiesReceived: {
@@ -1048,7 +1082,8 @@ ListItem {
         onErrorReceived: {
             // extra == "translateMessage:<chatId>:<messageId>" della richiesta: se
             // la traduzione fallisce (FLOOD_WAIT, lingua non supportata) sblocca lo stato.
-            if (extra === "translateMessage:" + page.chatInformation.id + ":" + myMessage.id) {
+            if (extra === "translateMessage:" + page.chatInformation.id + ":" + myMessage.id
+                    || extra === "translateRichMessage:" + page.chatInformation.id + ":" + myMessage.id) {
                 messageListItem.translating = false
             }
             // Fallback cancellazione: se getMessageProperties fallisce, cancella
@@ -1139,6 +1174,7 @@ ListItem {
     }
 
     Component.onCompleted: {
+        applyChatTranslation();   // 4.1 #2: delegate creato a traduzione gia' attiva
         delegateComponentLoadingTimer.start();
         if (myMessage.reply_to_message_id) {
             tdLibWrapper.getMessage(myMessage.reply_in_chat_id ? myMessage.reply_in_chat_id : page.chatInformation.id,
@@ -1649,7 +1685,10 @@ ListItem {
                 Text {
                     id: messageTextDisplay
                     width: parent.width
-                    text: (messageListItem.revealedSpoilersVersion, Emoji.emojify(Functions.getMessageText(myMessage, false, page.myUserId, false, messageListItem.revealedSpoilers), Theme.fontSizeMedium))
+                    // 4.1 #2: traduzione della chat, disegnata come un testo normale (entita' comprese).
+                    text: messageListItem.chatTranslatedText
+                          ? Emoji.emojify(Functions.enhanceMessageText(messageListItem.chatTranslatedText, false, messageListItem.revealedSpoilers, Theme.primaryColor), Theme.fontSizeMedium)
+                          : (messageListItem.revealedSpoilersVersion, Emoji.emojify(Functions.getMessageText(myMessage, false, page.myUserId, false, messageListItem.revealedSpoilers), Theme.fontSizeMedium))
                     font.pixelSize: Theme.fontSizeSmall
                     color: messageListItem.textColor
                     // Ripiego soltanto: il colore vero dei collegamenti e' scritto
@@ -1926,11 +1965,18 @@ ListItem {
             width: parent.width
             // translateMessageText restituisce la formattazione come tag HTML:
             // StyledText li rende (grassetto/corsivo...) invece di mostrarli letterali.
-            textFormat: Text.StyledText
+            textFormat: messageListItem.translatedIsRich ? Text.RichText : Text.StyledText
             text: "🌐 " + messageListItem.translatedText
             font.pixelSize: Theme.fontSizeSmall
             color: Theme.secondaryHighlightColor
+            linkColor: Functions.messageLinkColor()
             wrapMode: Text.Wrap
+            onLinkActivated: {
+                var chatCommand = Functions.handleLink(link);
+                if (chatCommand) {
+                    tdLibWrapper.sendTextMessage(page.chatInformation.id, chatCommand);
+                }
+            }
         }
     }
 

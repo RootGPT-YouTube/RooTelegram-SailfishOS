@@ -173,3 +173,21 @@ SOURCE        : https://github.com/DrKLO/Telegram  (MessageObject.java,
                 GroupedMessages.calculate())
 DISTRIBUTION  : ported to JavaScript in qml/js/albumlayout.js (see its header
                 for the deliberate differences)
+
+--------------------------------------------------------------------------------
+COMPONENT     : Noto fonts (fallback fonts for scripts not covered by SailfishOS)
+LICENSE       : SIL Open Font License, Version 1.1
+COPYRIGHT     : Copyright 2012-2022 The Noto Project Authors
+SOURCE        : https://github.com/notofonts  (files taken unmodified from the
+                Fedora google-noto-*-fonts packages, release 20260601)
+SCRIPTS       : Adlam, Balinese, Bamum, Bassa Vah, Brahmi, Buginese, Canadian
+                Aboriginal syllabics, Cham, Cherokee, Coptic, Cuneiform, Deseret,
+                Egyptian hieroglyphs, Ethiopic, Glagolitic, Gothic, Javanese,
+                Kharoshthi, Khmer, Lepcha, Limbu, Mandaic, Medefaidrin, Mongolian,
+                Myanmar, New Tai Lue, Ol Chiki, Old Persian, Old Turkic, Oriya,
+                Phags-pa, Phoenician, Runic, Samaritan, Shavian, Sinhala, Syloti
+                Nagri, Syriac, Tai Le, Thaana, Tibetan (Noto Serif), Ugaritic, Vai
+LICENSE TEXT  : fonts/noto/OFL.txt, shipped in the RPM under
+                /usr/share/harbour-rootelegram/licenses/noto/
+DISTRIBUTION  : the Regular weight of each font, in fonts/noto/, installed under
+                /usr/share/harbour-rootelegram/fonts/ and registered at startup

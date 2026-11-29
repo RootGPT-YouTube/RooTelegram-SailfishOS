@@ -123,6 +123,22 @@
         <source>This project uses the voicecall plugin interfaces by Jolla, so that calls are handled by the system: the screen turns on and the answer screen appears above the lock screen. Thanks for making them available under the conditions of the LGPL v2.1+!</source>
         <translation>Questo progetto utilizza le interfacce dei plugin voicecall di Jolla, così che le chiamate siano gestite dal sistema: lo schermo si accende e la schermata di risposta compare sopra il blocco. Grazie per averle rese disponibili secondo le condizioni della LGPL v2.1+!</translation>
     </message>
+    <message>
+        <source>This project uses the photo-album layout algorithm of Telegram for Android by Nikolai Kudashov, ported to JavaScript. Thanks for making it available under the conditions of the GPL v2+!</source>
+        <translation>Questo progetto usa l&apos;algoritmo di impaginazione degli album di foto di Telegram per Android, di Nikolai Kudashov, portato in JavaScript. Grazie per averlo reso disponibile alle condizioni della GPL v2+!</translation>
+    </message>
+    <message>
+        <source>Open Telegram for Android on GitHub</source>
+        <translation>Apri Telegram per Android su GitHub</translation>
+    </message>
+    <message>
+        <source>This project bundles the Noto fonts by the Noto Project Authors, so that names and messages written in less common scripts (runes, Coptic, Cherokee, Ethiopic and many more) are shown. Thanks for making them available under the conditions of the SIL Open Font License 1.1!</source>
+        <translation>Questo progetto include i font Noto dei Noto Project Authors, per mostrare nomi e messaggi scritti in alfabeti meno comuni (rune, copto, cherokee, etiopico e molti altri). Grazie per averli resi disponibili alle condizioni della SIL Open Font License 1.1!</translation>
+    </message>
+    <message>
+        <source>Open Noto fonts on GitHub</source>
+        <translation>Apri i font Noto su GitHub</translation>
+    </message>
 </context>
 <context>
     <name>AddChatMembersPage</name>
@@ -251,6 +267,44 @@
     </message>
 </context>
 <context>
+    <name>AddTextStyleDialog</name>
+    <message>
+        <source>Add style</source>
+        <extracomment>Pulsante di conferma: aggiunge uno stile all&apos;Editor IA</extracomment>
+        <translation>Aggiungi stile</translation>
+    </message>
+    <message>
+        <source>AI Editor style</source>
+        <extracomment>Intestazione della pagina che mostra uno stile dell&apos;Editor IA arrivato da un link</extracomment>
+        <translation>Stile dell&apos;Editor IA</translation>
+    </message>
+    <message>
+        <source>This style is already in your AI Editor.</source>
+        <extracomment>Lo stile del link e&apos; gia&apos; nell&apos;Editor IA</extracomment>
+        <translation>Questo stile è già nel tuo Editor IA.</translation>
+    </message>
+    <message>
+        <source>Add it to the AI Editor to rewrite your messages in this style.</source>
+        <extracomment>Spiegazione sotto il nome di uno stile dell&apos;Editor IA arrivato da un link</extracomment>
+        <translation>Aggiungilo all&apos;Editor IA per riscrivere i tuoi messaggi in questo stile.</translation>
+    </message>
+    <message>
+        <source>You created this style.</source>
+        <extracomment>Lo stile dell&apos;Editor IA e&apos; stato creato dall&apos;utente stesso</extracomment>
+        <translation>Hai creato tu questo stile.</translation>
+    </message>
+    <message>
+        <source>Instructions</source>
+        <extracomment>Istruzioni date all&apos;AI da uno stile dell&apos;Editor IA</extracomment>
+        <translation>Istruzioni</translation>
+    </message>
+    <message>
+        <source>Example</source>
+        <extracomment>Esempio d&apos;uso di uno stile dell&apos;Editor IA (testo prima e dopo)</extracomment>
+        <translation>Esempio</translation>
+    </message>
+</context>
+<context>
     <name>AddToFolderPage</name>
     <message>
         <source>Add to folder</source>
@@ -263,6 +317,111 @@
     <message>
         <source>No folders</source>
         <translation>Nessuna cartella</translation>
+    </message>
+</context>
+<context>
+    <name>AiEditorPanel</name>
+    <message>
+        <source>The AI returned no text. Try again or choose another option.</source>
+        <translation>L&apos;IA non ha restituito testo. Riprova o scegli un&apos;altra opzione.</translation>
+    </message>
+    <message>
+        <source>The AI request failed: %1</source>
+        <translation>La richiesta all&apos;IA non è riuscita: %1</translation>
+    </message>
+    <message>
+        <source>AI Editor</source>
+        <extracomment>Titolo del pannello dell&apos;intelligenza artificiale nel composer (come Telegram Android)</extracomment>
+        <translation>Editor IA</translation>
+    </message>
+    <message>
+        <source>Translate</source>
+        <extracomment>Scheda dell&apos;Editor IA: tradurre il testo</extracomment>
+        <translation>Traduci</translation>
+    </message>
+    <message>
+        <source>Style</source>
+        <extracomment>Scheda dell&apos;Editor IA: riscrivere il testo in uno stile</extracomment>
+        <translation>Stile</translation>
+    </message>
+    <message>
+        <source>Fix</source>
+        <extracomment>Scheda dell&apos;Editor IA: correggere gli errori del testo</extracomment>
+        <translation>Correggi</translation>
+    </message>
+    <message>
+        <source>Original</source>
+        <extracomment>Editor IA: intestazione del testo scritto dall&apos;utente</extracomment>
+        <translation>Originale</translation>
+    </message>
+    <message>
+        <source>To %1</source>
+        <extracomment>Editor IA: lingua di arrivo della traduzione, %1 = nome della lingua</extracomment>
+        <translation>A %1</translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <extracomment>Editor IA: intestazione del testo prodotto dall&apos;intelligenza artificiale</extracomment>
+        <translation>Risultato</translation>
+    </message>
+    <message>
+        <source>with emoji</source>
+        <extracomment>Editor IA: interruttore per far aggiungere emoji al testo</extracomment>
+        <translation>con emoji</translation>
+    </message>
+    <message>
+        <source>Copied to clipboard</source>
+        <translation>Copiato negli appunti</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <extracomment>Editor IA: sostituisce il testo del messaggio col risultato</extracomment>
+        <translation>Applica</translation>
+    </message>
+    <message>
+        <source>Style created.</source>
+        <extracomment>Nuovo stile dell&apos;Editor IA creato</extracomment>
+        <translation>Stile creato.</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <extracomment>Editor IA: crea un nuovo stile</extracomment>
+        <translation>Crea</translation>
+    </message>
+    <message>
+        <source>Always use in this chat</source>
+        <extracomment>Editor IA: interruttore per riscrivere cosi&apos; ogni messaggio inviato in questa chat</extracomment>
+        <translation>Usa sempre in questa chat</translation>
+    </message>
+    <message>
+        <source>Every message you send in this chat will be rewritten with these settings.</source>
+        <extracomment>Editor IA: spiegazione sotto «Always use in this chat»</extracomment>
+        <translation>Ogni messaggio che invii in questa chat sarà riscritto con queste impostazioni.</translation>
+    </message>
+    <message>
+        <source>Style deleted.</source>
+        <extracomment>Stile dell&apos;Editor IA eliminato</extracomment>
+        <translation>Stile eliminato.</translation>
+    </message>
+    <message>
+        <source>Style removed from the AI Editor.</source>
+        <extracomment>Stile dell&apos;Editor IA tolto dalla lista</extracomment>
+        <translation>Stile tolto dall&apos;Editor IA.</translation>
+    </message>
+    <message>
+        <source>The style couldn&apos;t be created: %1</source>
+        <extracomment>Creazione di uno stile dell&apos;Editor IA rifiutata dal server</extracomment>
+        <translation>Non è stato possibile creare lo stile: %1</translation>
+    </message>
+    <message>
+        <source>Delete style “%1”</source>
+        <extracomment>Editor IA, pressione prolungata su uno stile creato dall&apos;utente</extracomment>
+        <translation>Elimina lo stile «%1»</translation>
+    </message>
+    <message>
+        <source>Remove “%1” from the AI Editor</source>
+        <extracomment>Editor IA, pressione prolungata su uno stile aggiunto da un link</extracomment>
+        <translation>Togli «%1» dall&apos;Editor IA</translation>
     </message>
 </context>
 <context>
@@ -578,6 +737,39 @@
     <message>
         <source>User has been unblocked.</source>
         <translation>Utente sbloccato.</translation>
+    </message>
+</context>
+<context>
+    <name>CameraCapturePage</name>
+    <message>
+        <source>The photo couldn&apos;t be taken: %1</source>
+        <extracomment>Fotocamera dell&apos;app: lo scatto non e&apos; riuscito</extracomment>
+        <translation>Non è stato possibile scattare la foto: %1</translation>
+    </message>
+    <message>
+        <source>The camera couldn&apos;t be opened: %1</source>
+        <extracomment>Fotocamera dell&apos;app: la fotocamera non si apre (p.es. usata da un&apos;altra app)</extracomment>
+        <translation>Non è stato possibile aprire la fotocamera: %1</translation>
+    </message>
+    <message>
+        <source>Retake</source>
+        <extracomment>Fotocamera dell&apos;app: scarta lo scatto e torna al mirino</extracomment>
+        <translation>Riprova</translation>
+    </message>
+    <message>
+        <source>Use photo</source>
+        <extracomment>Fotocamera dell&apos;app: allega lo scatto al messaggio</extracomment>
+        <translation>Usa foto</translation>
+    </message>
+    <message>
+        <source>Mirror</source>
+        <extracomment>Fotocamera dell&apos;app: rovescia il selfie come allo specchio</extracomment>
+        <translation>Specchia</translation>
+    </message>
+    <message>
+        <source>The photo couldn&apos;t be mirrored.</source>
+        <extracomment>Fotocamera dell&apos;app: non si e&apos; potuto specchiare il selfie</extracomment>
+        <translation>Non è stato possibile specchiare la foto.</translation>
     </message>
 </context>
 <context>
@@ -1867,6 +2059,146 @@ Puoi rimuoverlo dalla tua lista. Questa rimozione è solo locale: non elimina nu
         <source>Chat background</source>
         <translation>Sfondo della chat</translation>
     </message>
+    <message>
+        <source>Type your message first, then tap this button to edit it with AI.</source>
+        <extracomment>Toccato il pulsante AI del composer senza aver scritto nulla</extracomment>
+        <translation>Prima scrivi il messaggio, poi tocca questo pulsante per modificarlo con l&apos;IA.</translation>
+    </message>
+    <message>
+        <source>Rewriting your message with AI…</source>
+        <extracomment>Invio con «Always use in this chat» attivo: l&apos;AI sta riscrivendo il messaggio</extracomment>
+        <translation>L&apos;IA sta riscrivendo il messaggio…</translation>
+    </message>
+    <message>
+        <source>The AI couldn&apos;t rewrite the message: it wasn&apos;t sent.</source>
+        <extracomment>L&apos;AI non ha restituito testo: il messaggio non e&apos; stato inviato</extracomment>
+        <translation>L&apos;IA non è riuscita a riscrivere il messaggio: non è stato inviato.</translation>
+    </message>
+    <message>
+        <source>Italian</source>
+        <extracomment>Nomi delle lingue nella lingua dell&apos;app (barra «Traduci in …» della chat)</extracomment>
+        <translation>italiano</translation>
+    </message>
+    <message>
+        <source>English</source>
+        <translation>inglese</translation>
+    </message>
+    <message>
+        <source>German</source>
+        <translation>tedesco</translation>
+    </message>
+    <message>
+        <source>French</source>
+        <translation>francese</translation>
+    </message>
+    <message>
+        <source>Spanish</source>
+        <translation>spagnolo</translation>
+    </message>
+    <message>
+        <source>Portuguese</source>
+        <translation>portoghese</translation>
+    </message>
+    <message>
+        <source>Polish</source>
+        <translation>polacco</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>slovacco</translation>
+    </message>
+    <message>
+        <source>Russian</source>
+        <translation>russo</translation>
+    </message>
+    <message>
+        <source>Ukrainian</source>
+        <translation>ucraino</translation>
+    </message>
+    <message>
+        <source>Dutch</source>
+        <translation>olandese</translation>
+    </message>
+    <message>
+        <source>Translate to %1</source>
+        <extracomment>Menu della barra di traduzione: traduci la chat in un&apos;altra lingua</extracomment>
+        <translation>Traduci in %1</translation>
+    </message>
+    <message>
+        <source>Hide translation bar in this chat</source>
+        <extracomment>Menu della barra di traduzione: non proporre piu&apos; la traduzione in questa chat (salvato sull&apos;account)</extracomment>
+        <translation>Nascondi la barra di traduzione in questa chat</translation>
+    </message>
+    <message>
+        <source>Translate</source>
+        <extracomment>Menu della chat: traduci tutti i messaggi (fa ricomparire la barra di traduzione)</extracomment>
+        <translation>Traduci</translation>
+    </message>
+    <message>
+        <source>Gallery</source>
+        <extracomment>Menu allegati: foto e immagini dalla galleria</extracomment>
+        <translation>Galleria</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <extracomment>Menu allegati: scatta una foto con la fotocamera</extracomment>
+        <translation>Fotocamera</translation>
+    </message>
+    <message>
+        <source>Camera is turned off in RooTelegram settings.</source>
+        <extracomment>La fotocamera e&apos; disattivata nei permessi dell&apos;app</extracomment>
+        <translation>La fotocamera è disattivata nelle impostazioni di RooTelegram.</translation>
+    </message>
+    <message>
+        <source>Video</source>
+        <extracomment>Menu allegati: video</extracomment>
+        <translation>Video</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <extracomment>Menu allegati: file/documento</extracomment>
+        <translation>File</translation>
+    </message>
+    <message>
+        <source>Voice</source>
+        <extracomment>Menu allegati: messaggio vocale</extracomment>
+        <translation>Vocale</translation>
+    </message>
+    <message>
+        <source>Location</source>
+        <extracomment>Menu allegati: posizione</extracomment>
+        <translation>Posizione</translation>
+    </message>
+    <message>
+        <source>Contact</source>
+        <extracomment>Menu allegati: contatto della rubrica</extracomment>
+        <translation>Contatto</translation>
+    </message>
+    <message>
+        <source>Poll</source>
+        <extracomment>Menu allegati: sondaggio</extracomment>
+        <translation>Sondaggio</translation>
+    </message>
+    <message>
+        <source>Article</source>
+        <extracomment>Menu allegati: articolo (messaggio impaginato, Premium)</extracomment>
+        <translation>Articolo</translation>
+    </message>
+    <message>
+        <source>Stickers</source>
+        <extracomment>Menu allegati: sticker</extracomment>
+        <translation>Sticker</translation>
+    </message>
+    <message>
+        <source>Emoji</source>
+        <extracomment>Menu allegati: emoji</extracomment>
+        <translation>Emoji</translation>
+    </message>
+    <message>
+        <source>Custom emoji</source>
+        <extracomment>Menu allegati: emoji personalizzate (Premium)</extracomment>
+        <translation>Emoji Premium</translation>
+    </message>
 </context>
 <context>
     <name>ChatRecentActionsPage</name>
@@ -2027,6 +2359,24 @@ Puoi rimuoverlo dalla tua lista. Questa rimozione è solo locale: non elimina nu
     </message>
 </context>
 <context>
+    <name>ChatTranslateBar</name>
+    <message>
+        <source>Show original (%1)</source>
+        <extracomment>Barra di traduzione della chat, traduzione attiva; %1 = lingua originale (es. «inglese»)</extracomment>
+        <translation>Mostra originale (%1)</translation>
+    </message>
+    <message>
+        <source>Show original</source>
+        <extracomment>Barra di traduzione della chat, traduzione attiva, lingua originale non riconosciuta</extracomment>
+        <translation>Mostra originale</translation>
+    </message>
+    <message>
+        <source>Translate to %1</source>
+        <extracomment>Barra di traduzione della chat; %1 = lingua del telefono (es. «italiano»)</extracomment>
+        <translation>Traduci in %1</translation>
+    </message>
+</context>
+<context>
     <name>ContactPickerPage</name>
     <message>
         <source>Send contact</source>
@@ -2122,6 +2472,63 @@ Puoi rimuoverlo dalla tua lista. Questa rimozione è solo locale: non elimina nu
     <message>
         <source>Enter a description</source>
         <translation>Inserisci una descrizione</translation>
+    </message>
+</context>
+<context>
+    <name>CreateTextStyleDialog</name>
+    <message>
+        <source>Create</source>
+        <extracomment>Conferma della creazione di un nuovo stile dell&apos;Editor IA</extracomment>
+        <translation>Crea</translation>
+    </message>
+    <message>
+        <source>New AI Editor style</source>
+        <extracomment>Intestazione della pagina per creare uno stile dell&apos;Editor IA</extracomment>
+        <translation>Nuovo stile dell&apos;Editor IA</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <extracomment>Nome di un nuovo stile dell&apos;Editor IA</extracomment>
+        <translation>Nome</translation>
+    </message>
+    <message>
+        <source>Instructions for the AI</source>
+        <extracomment>Istruzioni per l&apos;AI di un nuovo stile dell&apos;Editor IA</extracomment>
+        <translation>Istruzioni per l&apos;IA</translation>
+    </message>
+    <message>
+        <source>e.g. Rewrite the text in a polite, formal tone</source>
+        <extracomment>Esempio di istruzioni per uno stile dell&apos;Editor IA</extracomment>
+        <translation>es. Riscrivi il testo con un tono cortese e formale</translation>
+    </message>
+    <message>
+        <source>Show me as the creator</source>
+        <extracomment>Interruttore: mostrare l&apos;utente come autore dello stile a chi lo riceve con un link</extracomment>
+        <translation>Mostrami come autore</translation>
+    </message>
+    <message>
+        <source>People who add your style from a link will see your name.</source>
+        <translation>Chi aggiunge il tuo stile da un link vedrà il tuo nome.</translation>
+    </message>
+    <message>
+        <source>Emoji</source>
+        <extracomment>Scelta dell&apos;emoji che rappresenta un nuovo stile dell&apos;Editor IA</extracomment>
+        <translation>Emoji</translation>
+    </message>
+    <message>
+        <source>Tap another emoji to change it.</source>
+        <extracomment>Emoji dello stile scelta; si puo&apos; toccarne un&apos;altra</extracomment>
+        <translation>Tocca un&apos;altra emoji per cambiarla.</translation>
+    </message>
+    <message>
+        <source>Choose an emoji for the style.</source>
+        <extracomment>Nessuna emoji scelta per il nuovo stile (obbligatoria)</extracomment>
+        <translation>Scegli un&apos;emoji per lo stile.</translation>
+    </message>
+    <message>
+        <source>No custom emoji sets installed: add one from a chat to create a style.</source>
+        <extracomment>Nessun set di emoji personalizzate installato: senza emoji lo stile non si puo&apos; creare</extracomment>
+        <translation>Nessun set di emoji personalizzate installato: aggiungine uno da una chat per creare uno stile.</translation>
     </message>
 </context>
 <context>
@@ -4433,6 +4840,22 @@ Puoi rimuoverlo dalla tua lista. Questa rimozione è solo locale: non elimina nu
         <source>Open voicecall on GitHub</source>
         <translation>Apri voicecall su GitHub</translation>
     </message>
+    <message>
+        <source>This project uses the photo-album layout algorithm of Telegram for Android by Nikolai Kudashov, ported to JavaScript. Thanks for making it available under the conditions of the GPL v2+!</source>
+        <translation>Questo progetto usa l&apos;algoritmo di impaginazione degli album di foto di Telegram per Android, di Nikolai Kudashov, portato in JavaScript. Grazie per averlo reso disponibile alle condizioni della GPL v2+!</translation>
+    </message>
+    <message>
+        <source>Open Telegram for Android on GitHub</source>
+        <translation>Apri Telegram per Android su GitHub</translation>
+    </message>
+    <message>
+        <source>This project bundles the Noto fonts by the Noto Project Authors, so that names and messages written in less common scripts (runes, Coptic, Cherokee, Ethiopic and many more) are shown. Thanks for making them available under the conditions of the SIL Open Font License 1.1!</source>
+        <translation>Questo progetto include i font Noto dei Noto Project Authors, per mostrare nomi e messaggi scritti in alfabeti meno comuni (rune, copto, cherokee, etiopico e molti altri). Grazie per averli resi disponibili alle condizioni della SIL Open Font License 1.1!</translation>
+    </message>
+    <message>
+        <source>Open Noto fonts on GitHub</source>
+        <translation>Apri i font Noto su GitHub</translation>
+    </message>
 </context>
 <context>
     <name>SettingsAppearance</name>
@@ -6499,6 +6922,20 @@ disponibile</translation>
     <message>
         <source>If these emoji match your contact&apos;s, the call is end-to-end encrypted</source>
         <translation>Se queste emoji corrispondono a quelle del tuo contatto, la chiamata è cifrata end-to-end</translation>
+    </message>
+    <message>
+        <source>This AI Editor style doesn&apos;t exist anymore.</source>
+        <extracomment>Il link a uno stile dell&apos;Editor IA non porta a nessuno stile</extracomment>
+        <translation>Questo stile dell&apos;Editor IA non esiste più.</translation>
+    </message>
+    <message>
+        <source>The style couldn&apos;t be added: %1</source>
+        <translation>Non è stato possibile aggiungere lo stile: %1</translation>
+    </message>
+    <message>
+        <source>Style added to the AI Editor.</source>
+        <extracomment>Stile aggiunto all&apos;Editor IA da un link</extracomment>
+        <translation>Stile aggiunto all&apos;Editor IA.</translation>
     </message>
 </context>
 </TS>

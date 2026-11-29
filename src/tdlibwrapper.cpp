@@ -314,6 +314,12 @@ void TDLibWrapper::initializeTDLibReceiver() {
     connect(this->tdLibReceiver, SIGNAL(storyInteractionsReceived(int, QVariantList, int, int, int, QString)), this, SIGNAL(storyInteractionsReceived(int, QVariantList, int, int, int, QString)));
     connect(this->tdLibReceiver, SIGNAL(textTranslated(QString, QString)), this, SIGNAL(textTranslated(QString, QString)));
     connect(this->tdLibReceiver, SIGNAL(messageTextTranslated(qlonglong, qlonglong, QString)), this, SIGNAL(messageTextTranslated(qlonglong, qlonglong, QString)));
+    connect(this->tdLibReceiver, SIGNAL(messageRichMessageTranslated(qlonglong, qlonglong, QVariantMap)), this, SIGNAL(messageRichMessageTranslated(qlonglong, qlonglong, QVariantMap)));
+    connect(this->tdLibReceiver, SIGNAL(aiTextComposed(QString, QString, QVariantMap)), this, SIGNAL(aiTextComposed(QString, QString, QVariantMap)));
+    connect(this->tdLibReceiver, SIGNAL(chatMessageTranslated(qlonglong, qlonglong, QVariantMap)), this, SIGNAL(chatMessageTranslated(qlonglong, qlonglong, QVariantMap)));
+    connect(this->tdLibReceiver, SIGNAL(aiTextFixed(QString, QVariantMap)), this, SIGNAL(aiTextFixed(QString, QVariantMap)));
+    connect(this->tdLibReceiver, SIGNAL(textCompositionStylesUpdated(QVariantList)), this, SLOT(handleTextCompositionStylesUpdated(QVariantList)));
+    connect(this->tdLibReceiver, SIGNAL(textCompositionStyleReceived(QVariantMap, QString)), this, SIGNAL(textCompositionStyleReceived(QVariantMap, QString)));
     connect(this->tdLibReceiver, SIGNAL(messagePropertiesReceived(qlonglong, qlonglong, QVariantMap)), this, SIGNAL(messagePropertiesReceived(qlonglong, qlonglong, QVariantMap)));
     connect(this->tdLibReceiver, SIGNAL(proxiesReceived(QVariantList)), this, SLOT(handleProxiesReceived(QVariantList)));
     connect(this->tdLibReceiver, SIGNAL(proxyAdded(QVariantMap)), this, SIGNAL(proxyAdded(QVariantMap)));
@@ -357,6 +363,7 @@ void TDLibWrapper::initializeTDLibReceiver() {
     connect(this->tdLibReceiver, SIGNAL(contactsImported(QVariantList, QVariantList)), this, SIGNAL(contactsImported(QVariantList, QVariantList)));
     connect(this->tdLibReceiver, SIGNAL(messageEditedUpdated(qlonglong, qlonglong, QVariantMap)), this, SIGNAL(messageEditedUpdated(qlonglong, qlonglong, QVariantMap)));
     connect(this->tdLibReceiver, SIGNAL(chatIsMarkedAsUnreadUpdated(qlonglong, bool)), this, SIGNAL(chatIsMarkedAsUnreadUpdated(qlonglong, bool)));
+    connect(this->tdLibReceiver, SIGNAL(chatIsTranslatableUpdated(qlonglong, bool)), this, SIGNAL(chatIsTranslatableUpdated(qlonglong, bool)));
     connect(this->tdLibReceiver, SIGNAL(chatDraftMessageUpdated(qlonglong, QVariantMap, QString)), this, SIGNAL(chatDraftMessageUpdated(qlonglong, QVariantMap, QString)));
     connect(this->tdLibReceiver, SIGNAL(chatReplyMarkupUpdated(qlonglong, QVariantMap)), this, SIGNAL(chatReplyMarkupUpdated(qlonglong, QVariantMap)));
     connect(this->tdLibReceiver, SIGNAL(inlineQueryResults(QString, QString, QVariantList, QString, QString, QString)), this, SIGNAL(inlineQueryResults(QString, QString, QVariantList, QString, QString, QString)));
@@ -1483,6 +1490,135 @@ void TDLibWrapper::translateMessageText(qlonglong chatId, qlonglong messageId, c
     requestObject.insert("message_id", messageId);
     requestObject.insert("to_language_code", toLanguageCode);
     requestObject.insert(_EXTRA, QString("translateMessage:%1:%2").arg(chatId).arg(messageId));
+    this->sendRequest(requestObject);
+}
+
+// 4.1 #3: gli articoli (messageRichMessage) non hanno content.text: translateMessageText
+// non li traduce. translateMessageRichMessage restituisce un richMessage coi blocchi tradotti.
+void TDLibWrapper::translateMessageRichMessage(qlonglong chatId, qlonglong messageId, const QString &toLanguageCode)
+{
+    LOG("Translating rich message" << messageId << "to" << toLanguageCode);
+    QVariantMap requestObject;
+    requestObject.insert(_TYPE, "translateMessageRichMessage");
+    requestObject.insert(CHAT_ID, chatId);
+    requestObject.insert("message_id", messageId);
+    requestObject.insert("to_language_code", toLanguageCode);
+    requestObject.insert(_EXTRA, QString("translateRichMessage:%1:%2").arg(chatId).arg(messageId));
+    this->sendRequest(requestObject);
+}
+
+void TDLibWrapper::translateChatMessage(qlonglong chatId, qlonglong messageId, const QString &toLanguageCode)
+{
+    QVariantMap requestObject;
+    requestObject.insert(_TYPE, "translateMessageText");
+    requestObject.insert(CHAT_ID, chatId);
+    requestObject.insert("message_id", messageId);
+    requestObject.insert("to_language_code", toLanguageCode);
+    requestObject.insert(_EXTRA, QString("translateChat:%1:%2").arg(chatId).arg(messageId));
+    this->sendRequest(requestObject);
+}
+
+// «Nascondi» della barra di traduzione: salvato sul server (vale su tutti i dispositivi).
+void TDLibWrapper::toggleChatIsTranslatable(qlonglong chatId, bool isTranslatable)
+{
+    LOG("Toggle chat is translatable" << chatId << isTranslatable);
+    QVariantMap requestObject;
+    requestObject.insert(_TYPE, "toggleChatIsTranslatable");
+    requestObject.insert(CHAT_ID, chatId);
+    requestObject.insert("is_translatable", isTranslatable);
+    requestObject.insert(_EXTRA, QString("toggleChatIsTranslatable:%1").arg(chatId));
+    this->sendRequest(requestObject);
+}
+
+// 4.1 #6, Editor IA (Premium: premiumFeatureTextComposition). Testo semplice, senza
+// entita', come translateText. translateToLanguageCode vuoto = stessa lingua;
+// styleName vuoto = nessuno stile (solo traduzione).
+void TDLibWrapper::composeTextWithAi(const QString &requestId, const QString &text, const QString &translateToLanguageCode, const QString &styleName, bool addEmojis)
+{
+    LOG("Composing text with AI, style" << styleName << "to" << translateToLanguageCode);
+    QVariantMap formattedText;
+    formattedText.insert(_TYPE, "formattedText");
+    formattedText.insert("text", text);
+    formattedText.insert("entities", QVariantList());
+    QVariantMap requestObject;
+    requestObject.insert(_TYPE, "composeTextWithAi");
+    requestObject.insert("text", formattedText);
+    requestObject.insert("translate_to_language_code", translateToLanguageCode);
+    requestObject.insert("style_name", styleName);
+    requestObject.insert("add_emojis", addEmojis);
+    requestObject.insert(_EXTRA, QString("aiCompose:%1").arg(requestId));
+    this->sendRequest(requestObject);
+}
+
+void TDLibWrapper::fixTextWithAi(const QString &requestId, const QString &text)
+{
+    LOG("Fixing text with AI");
+    QVariantMap formattedText;
+    formattedText.insert(_TYPE, "formattedText");
+    formattedText.insert("text", text);
+    formattedText.insert("entities", QVariantList());
+    QVariantMap requestObject;
+    requestObject.insert(_TYPE, "fixTextWithAi");
+    requestObject.insert("text", formattedText);
+    requestObject.insert(_EXTRA, QString("aiFix:%1").arg(requestId));
+    this->sendRequest(requestObject);
+}
+
+QVariantList TDLibWrapper::getTextCompositionStyles() const
+{
+    return textCompositionStyles;
+}
+
+void TDLibWrapper::createTextCompositionStyle(const QString &title, const QString &customEmojiId, const QString &prompt, bool showCreator)
+{
+    LOG("Creating text composition style" << title);
+    QVariantMap requestObject;
+    requestObject.insert(_TYPE, "createTextCompositionStyle");
+    requestObject.insert("title", title);
+    requestObject.insert("custom_emoji_id", customEmojiId.isEmpty() ? QString("0") : customEmojiId);
+    requestObject.insert("prompt", prompt);
+    requestObject.insert("show_creator", showCreator);
+    requestObject.insert(_EXTRA, QString("createTextCompositionStyle"));
+    this->sendRequest(requestObject);
+}
+
+void TDLibWrapper::deleteTextCompositionStyle(const QString &name)
+{
+    LOG("Deleting text composition style" << name);
+    QVariantMap requestObject;
+    requestObject.insert(_TYPE, "deleteTextCompositionStyle");
+    requestObject.insert("name", name);
+    requestObject.insert(_EXTRA, QString("deleteTextCompositionStyle:%1").arg(name));
+    this->sendRequest(requestObject);
+}
+
+void TDLibWrapper::searchTextCompositionStyle(const QString &name)
+{
+    LOG("Searching text composition style" << name);
+    QVariantMap requestObject;
+    requestObject.insert(_TYPE, "searchTextCompositionStyle");
+    requestObject.insert("name", name);
+    requestObject.insert(_EXTRA, QString("searchTextCompositionStyle:%1").arg(name));
+    this->sendRequest(requestObject);
+}
+
+void TDLibWrapper::addTextCompositionStyle(const QString &name)
+{
+    LOG("Adding text composition style" << name);
+    QVariantMap requestObject;
+    requestObject.insert(_TYPE, "addTextCompositionStyle");
+    requestObject.insert("name", name);
+    requestObject.insert(_EXTRA, QString("addTextCompositionStyle:%1").arg(name));
+    this->sendRequest(requestObject);
+}
+
+void TDLibWrapper::removeTextCompositionStyle(const QString &name)
+{
+    LOG("Removing text composition style" << name);
+    QVariantMap requestObject;
+    requestObject.insert(_TYPE, "removeTextCompositionStyle");
+    requestObject.insert("name", name);
+    requestObject.insert(_EXTRA, QString("removeTextCompositionStyle:%1").arg(name));
     this->sendRequest(requestObject);
 }
 
@@ -4252,6 +4388,12 @@ void TDLibWrapper::handleChatThemesUpdated(const QVariantList &themes)
 {
     availableChatThemes = themes;
     emit availableChatThemesUpdated(themes);
+}
+
+void TDLibWrapper::handleTextCompositionStylesUpdated(const QVariantList &styles)
+{
+    textCompositionStyles = styles;
+    emit textCompositionStylesUpdated(styles);
 }
 
 void TDLibWrapper::handleChatReceived(const QVariantMap &chatInformation)

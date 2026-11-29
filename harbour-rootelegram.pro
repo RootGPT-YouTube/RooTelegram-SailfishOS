@@ -26,7 +26,7 @@ TARGET = harbour-rootelegram
 # NB: usiamo RT_APP_VERSION (non `VERSION`) perché qmake tratta `VERSION`
 # come variabile riservata e su template app la riduce a major.minor
 # quando viene espansa con $$VERSION, troncando il patch.
-RT_APP_VERSION = 4.0
+RT_APP_VERSION = 4.1
 VERSION = $$RT_APP_VERSION
 
 CONFIG += sailfishapp sailfishapp_i18n c++17
@@ -35,6 +35,8 @@ CONFIG += sailfishapp sailfishapp_i18n c++17
 PKGCONFIG += nemonotifications-qt5 zlib openssl glib-2.0
 
 QT += core dbus sql multimedia positioning
+# [4.1] QPlatformFontDatabase::registerFont per i font Noto (vedi registerNotoWritingSystems in main)
+QT += gui-private
 
 DEFINES += QT_STATICPLUGIN
 DEFINES += APP_VERSION=\\\"$$RT_APP_VERSION\\\"
@@ -343,6 +345,17 @@ gui.path = /usr/share/$${TARGET}
 
 images.files = images
 images.path = /usr/share/$${TARGET}
+
+# [4.1] Font Noto per gli alfabeti che nessun font di SailfishOS copre (runico,
+# copto, cherokee, etiopico, canadese, glagolitico, tibetano, khmer, ...): senza,
+# un nome come «ᚠᚢᚺᛈᚱ» non si disegna affatto. Caricati all'avvio con
+# QFontDatabase::addApplicationFont (main) e usati da fontconfig come ripiego.
+# Licenza SIL OFL 1.1: il testo va con i font.
+notofonts.files = $$files($$PWD/fonts/noto/*.ttf)
+notofonts.path = /usr/share/$${TARGET}/fonts
+notolicense.files = $$PWD/fonts/noto/OFL.txt
+notolicense.path = /usr/share/$${TARGET}/licenses/noto
+INSTALLS += notofonts notolicense
 
 # Toni telefonici per le chiamate vocali uscenti (ringback "libero" + occupato).
 sounds.files = sounds

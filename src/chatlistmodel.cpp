@@ -467,6 +467,7 @@ ChatListModel::ChatListModel(TDLibWrapper *tdLibWrapper, AppSettings *appSetting
     connect(tdLibWrapper, SIGNAL(secretChatReceived(qlonglong, QVariantMap)), this, SLOT(handleSecretChatUpdated(qlonglong, QVariantMap)));
     connect(tdLibWrapper, SIGNAL(chatTitleUpdated(QString, QString)), this, SLOT(handleChatTitleUpdated(QString, QString)));
     connect(tdLibWrapper, SIGNAL(chatIsMarkedAsUnreadUpdated(qlonglong, bool)), this, SLOT(handleChatIsMarkedAsUnreadUpdated(qlonglong, bool)));
+    connect(tdLibWrapper, SIGNAL(chatIsTranslatableUpdated(qlonglong, bool)), this, SLOT(handleChatIsTranslatableUpdated(qlonglong, bool)));
     connect(tdLibWrapper, SIGNAL(chatPinnedUpdated(qlonglong, bool)), this, SLOT(handleChatPinnedUpdated(qlonglong, bool)));
     connect(tdLibWrapper, SIGNAL(chatDraftMessageUpdated(qlonglong, QVariantMap, QString)), this, SLOT(handleChatDraftMessageUpdated(qlonglong, QVariantMap, QString)));
     connect(tdLibWrapper, SIGNAL(chatUnreadMentionCountUpdated(qlonglong, int)), this, SLOT(handleChatUnreadMentionCountUpdated(qlonglong, int)));
@@ -1496,6 +1497,16 @@ void ChatListModel::handleChatPinnedUpdated(qlonglong chatId, bool chatIsPinned)
             LOG("Updating chat is pinned for hidden chat" << chatId);
             chat->chatData.insert(IS_PINNED, chatIsPinned);
         }
+    }
+}
+
+// 4.1 #2: tiene aggiornato is_translatable nei dati della chat, da cui ChatPage legge
+// chatInformation quando la si apre (senza, una barra nascosta ricompariva riaprendo).
+void ChatListModel::handleChatIsTranslatableUpdated(qlonglong chatId, bool isTranslatable)
+{
+    ChatData *chat = chatIndexMap.contains(chatId) ? chatList.at(chatIndexMap.value(chatId)) : hiddenChats.value(chatId);
+    if (chat) {
+        chat->chatData.insert("is_translatable", isTranslatable);
     }
 }
 

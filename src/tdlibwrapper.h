@@ -224,6 +224,24 @@ public:
     Q_INVOKABLE void sendTextMessageWithEntities(qlonglong chatId, const QString &message, const QVariantList &messageEntities, qlonglong replyToMessageId = 0);
     Q_INVOKABLE void translateText(const QString &text, const QString &toLanguageCode);
     Q_INVOKABLE void translateMessageText(qlonglong chatId, qlonglong messageId, const QString &toLanguageCode);
+    Q_INVOKABLE void translateMessageRichMessage(qlonglong chatId, qlonglong messageId, const QString &toLanguageCode);
+    // 4.1 #2, «Traduci la chat»: come translateMessageText ma con un @extra suo
+    // ("translateChat:<chat>:<msg>"), cosi' la risposta va al testo della bolla e
+    // non al riquadro 🌐 del singolo messaggio.
+    Q_INVOKABLE void translateChatMessage(qlonglong chatId, qlonglong messageId, const QString &toLanguageCode);
+    Q_INVOKABLE void toggleChatIsTranslatable(qlonglong chatId, bool isTranslatable);
+    // 4.1 #6, Editor IA. requestId lo sceglie chi chiama e torna nel segnale di risposta
+    // (e nell'@extra degli errori: "aiCompose:<id>" / "aiFix:<id>").
+    Q_INVOKABLE void composeTextWithAi(const QString &requestId, const QString &text, const QString &translateToLanguageCode, const QString &styleName, bool addEmojis);
+    Q_INVOKABLE void fixTextWithAi(const QString &requestId, const QString &text);
+    Q_INVOKABLE QVariantList getTextCompositionStyles() const;
+    Q_INVOKABLE void createTextCompositionStyle(const QString &title, const QString &customEmojiId, const QString &prompt, bool showCreator);
+    Q_INVOKABLE void deleteTextCompositionStyle(const QString &name);
+    // Link t.me/addstyle/<nome>: prima search (mostra lo stile), poi add.
+    Q_INVOKABLE void searchTextCompositionStyle(const QString &name);
+    Q_INVOKABLE void addTextCompositionStyle(const QString &name);
+    // Toglie dalla propria lista uno stile aggiunto da un link (non creato da noi).
+    Q_INVOKABLE void removeTextCompositionStyle(const QString &name);
     Q_INVOKABLE void getMessageProperties(qlonglong chatId, qlonglong messageId);
     Q_INVOKABLE void sendPhotoMessage(qlonglong chatId, const QString &filePath, const QString &message, qlonglong replyToMessageId = 0);
     Q_INVOKABLE void sendPhotoAlbum(qlonglong chatId, const QStringList &filePaths, const QString &caption, qlonglong replyToMessageId = 0);
@@ -474,6 +492,12 @@ signals:
     void messageSendSucceeded(qlonglong messageId, qlonglong oldMessageId, const QVariantMap &message);
     void textTranslated(const QString &translatedText, const QString &toLanguageCode);
     void messageTextTranslated(qlonglong chatId, qlonglong messageId, const QString &translatedText);
+    void messageRichMessageTranslated(qlonglong chatId, qlonglong messageId, const QVariantMap &richMessage);
+    void chatMessageTranslated(qlonglong chatId, qlonglong messageId, const QVariantMap &formattedText);
+    void aiTextComposed(const QString &requestId, const QString &text, const QVariantMap &formattedText);
+    void aiTextFixed(const QString &requestId, const QVariantMap &fixedText);
+    void textCompositionStylesUpdated(const QVariantList &styles);
+    void textCompositionStyleReceived(const QVariantMap &style, const QString &extra);
     void messagePropertiesReceived(qlonglong chatId, qlonglong messageId, const QVariantMap &properties);
     void activeNotificationsUpdated(const QVariantList notificationGroups);
     void notificationGroupUpdated(const QVariantMap notificationGroupUpdate);
@@ -530,6 +554,7 @@ signals:
     // badge dei non letti della chat in home (vedi handleChatOpened).
     void chatOpened(qlonglong chatId);
     void chatIsMarkedAsUnreadUpdated(qlonglong chatId, bool chatIsMarkedAsUnread);
+    void chatIsTranslatableUpdated(qlonglong chatId, bool isTranslatable);
     void chatDraftMessageUpdated(qlonglong chatId, const QVariantMap &draftMessage, const QString &order);
     void chatReplyMarkupUpdated(qlonglong chatId, const QVariantMap &replyMarkupMessage);
     void inlineQueryResults(const QString &inlineQueryId, const QString &nextOffset, const QVariantList &results, const QString &switchPmText, const QString &switchPmParameter, const QString &extra);
@@ -613,6 +638,7 @@ public slots:
     void handleGetPageSourceFinished();
     void handleChatsReceived(const QVariantMap &chats);
     void handleChatThemesUpdated(const QVariantList &themes);
+    void handleTextCompositionStylesUpdated(const QVariantList &styles);
     void handleProxiesReceived(const QVariantList &proxies);
     void handleProxyPinged(const QString &extra, double seconds);
 
@@ -677,6 +703,7 @@ private:
     EmojiSearchWorker emojiSearchWorker;
     QStringList activeEmojiReactions;
     QVariantList availableChatThemes;
+    QVariantList textCompositionStyles;
 
     int versionNumber;
     QString activeChatSearchName;

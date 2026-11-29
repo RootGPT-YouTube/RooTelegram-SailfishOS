@@ -238,6 +238,11 @@ TDLibReceiver::TDLibReceiver(void *tdLibClient, QObject *parent) : QThread(paren
     handlers.insert("stories", &TDLibReceiver::processStoriesList);
     handlers.insert("storyInteractions", &TDLibReceiver::processStoryInteractions);
     handlers.insert("formattedText", &TDLibReceiver::processFormattedText);
+    handlers.insert("richMessage", &TDLibReceiver::processRichMessage);
+    handlers.insert("updateChatIsTranslatable", &TDLibReceiver::processUpdateChatIsTranslatable);
+    handlers.insert("fixedText", &TDLibReceiver::processFixedText);
+    handlers.insert("updateTextCompositionStyles", &TDLibReceiver::processUpdateTextCompositionStyles);
+    handlers.insert("textCompositionStyle", &TDLibReceiver::processTextCompositionStyle);
     handlers.insert("messageProperties", &TDLibReceiver::processMessageProperties);
 }
 
@@ -1516,6 +1521,60 @@ void TDLibReceiver::processFormattedText(const QVariantMap &receivedInformation)
             const qlonglong chatId = parts[0].toLongLong();
             const qlonglong messageId = parts[1].toLongLong();
             emit messageTextTranslated(chatId, messageId, translatedText);
+        }
+    } else if (extra.startsWith("translateChat:")) {
+        const QStringList parts = extra.mid(QString("translateChat:").length()).split(":");
+        if (parts.size() >= 2) {
+            // Il formattedText intero: la bolla lo disegna con le sue entita' (codice, grassetto, link).
+            emit chatMessageTranslated(parts[0].toLongLong(), parts[1].toLongLong(), receivedInformation);
+        }
+    } else if (extra.startsWith("aiCompose:")) {
+        // 4.1 #6, Editor IA: risposta a composeTextWithAi (Traduci con emoji, Stile).
+        emit aiTextComposed(extra.mid(QString("aiCompose:").length()), translatedText, receivedInformation);
+    }
+}
+
+// 4.1 #6, Editor IA: risposta a fixTextWithAi (Correggi): testo corretto + diff_text,
+// le cui entita' segnano le parti cambiate (le sottolineature a onda di Telegram Android).
+void TDLibReceiver::processFixedText(const QVariantMap &receivedInformation)
+{
+    const QString extra = receivedInformation.value(_EXTRA).toString();
+    LOG("Received fixed text, extra:" << extra);
+    if (extra.startsWith("aiFix:")) {
+        emit aiTextFixed(extra.mid(QString("aiFix:").length()), receivedInformation);
+    }
+}
+
+// 4.1 #6: gli stili dell'Editor IA (predefiniti e creati/aggiunti dall'utente).
+void TDLibReceiver::processUpdateTextCompositionStyles(const QVariantMap &receivedInformation)
+{
+    const QVariantList styles = receivedInformation.value("styles").toList();
+    LOG("Text composition styles updated, count:" << styles.size());
+    emit textCompositionStylesUpdated(styles);
+}
+
+// Risposta a create/edit/searchTextCompositionStyle.
+void TDLibReceiver::processTextCompositionStyle(const QVariantMap &receivedInformation)
+{
+    emit textCompositionStyleReceived(receivedInformation, receivedInformation.value(_EXTRA).toString());
+}
+
+// 4.1 #2: «Nascondi»/«Traduci» della barra di traduzione (toggleChatIsTranslatable),
+// anche da un altro dispositivo.
+void TDLibReceiver::processUpdateChatIsTranslatable(const QVariantMap &receivedInformation)
+{
+    emit chatIsTranslatableUpdated(receivedInformation.value(CHAT_ID).toLongLong(), receivedInformation.value("is_translatable").toBool());
+}
+
+// 4.1 #3: risposta a translateMessageRichMessage (l'articolo tradotto, coi suoi blocchi).
+void TDLibReceiver::processRichMessage(const QVariantMap &receivedInformation)
+{
+    const QString extra = receivedInformation.value(_EXTRA).toString();
+    LOG("Received rich message, extra:" << extra);
+    if (extra.startsWith("translateRichMessage:")) {
+        const QStringList parts = extra.mid(QString("translateRichMessage:").length()).split(":");
+        if (parts.size() >= 2) {
+            emit messageRichMessageTranslated(parts[0].toLongLong(), parts[1].toLongLong(), receivedInformation);
         }
     }
 }

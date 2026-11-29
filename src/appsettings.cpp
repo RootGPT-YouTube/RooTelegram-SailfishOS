@@ -592,6 +592,21 @@ void AppSettings::setSponsoredMess(SponsoredMess sponsoredMess)
     }
 }
 
+QString AppSettings::aiEditorChatRule(qlonglong chatId) const
+{
+    return settings.value(QString("aiEditorChatRule/%1").arg(chatId)).toString();
+}
+
+void AppSettings::setAiEditorChatRule(qlonglong chatId, const QString &ruleJson)
+{
+    const QString key = QString("aiEditorChatRule/%1").arg(chatId);
+    if (ruleJson.isEmpty()) {
+        settings.remove(key);
+    } else {
+        settings.setValue(key, ruleJson);
+    }
+}
+
 QStringList AppSettings::recentEmojis() const
 {
     return settings.value(KEY_RECENT_EMOJIS).toStringList();

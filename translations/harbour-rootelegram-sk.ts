@@ -123,6 +123,22 @@
         <source>This project uses the voicecall plugin interfaces by Jolla, so that calls are handled by the system: the screen turns on and the answer screen appears above the lock screen. Thanks for making them available under the conditions of the LGPL v2.1+!</source>
         <translation>Tento projekt používa rozhrania pluginov voicecall od Jolly, takže hovory spravuje systém: obrazovka sa zapne a obrazovka na prijatie sa zobrazí nad uzamknutou obrazovkou. Ďakujeme za ich sprístupnenie za podmienok LGPL v2.1+!</translation>
     </message>
+    <message>
+        <source>This project uses the photo-album layout algorithm of Telegram for Android by Nikolai Kudashov, ported to JavaScript. Thanks for making it available under the conditions of the GPL v2+!</source>
+        <translation>Tento projekt používa algoritmus rozloženia fotoalbumov z Telegramu pre Android od Nikolaja Kudaševa, prenesený do JavaScriptu. Ďakujeme za jeho sprístupnenie za podmienok licencie GPL v2+!</translation>
+    </message>
+    <message>
+        <source>Open Telegram for Android on GitHub</source>
+        <translation>Otvoriť Telegram pre Android na GitHube</translation>
+    </message>
+    <message>
+        <source>This project bundles the Noto fonts by the Noto Project Authors, so that names and messages written in less common scripts (runes, Coptic, Cherokee, Ethiopic and many more) are shown. Thanks for making them available under the conditions of the SIL Open Font License 1.1!</source>
+        <translation>Tento projekt obsahuje písma Noto od Noto Project Authors, aby sa zobrazovali mená a správy napísané v menej bežných písmach (runy, koptské, čerokízske, etiópske a mnohé ďalšie). Ďakujeme za ich sprístupnenie za podmienok licencie SIL Open Font License 1.1!</translation>
+    </message>
+    <message>
+        <source>Open Noto fonts on GitHub</source>
+        <translation>Otvoriť písma Noto na GitHube</translation>
+    </message>
 </context>
 <context>
     <name>AddChatMembersPage</name>
@@ -251,6 +267,44 @@
     </message>
 </context>
 <context>
+    <name>AddTextStyleDialog</name>
+    <message>
+        <source>Add style</source>
+        <extracomment>Pulsante di conferma: aggiunge uno stile all&apos;Editor IA</extracomment>
+        <translation>Pridať štýl</translation>
+    </message>
+    <message>
+        <source>AI Editor style</source>
+        <extracomment>Intestazione della pagina che mostra uno stile dell&apos;Editor IA arrivato da un link</extracomment>
+        <translation>Štýl editora AI</translation>
+    </message>
+    <message>
+        <source>This style is already in your AI Editor.</source>
+        <extracomment>Lo stile del link e&apos; gia&apos; nell&apos;Editor IA</extracomment>
+        <translation>Tento štýl už máte v editore AI.</translation>
+    </message>
+    <message>
+        <source>Add it to the AI Editor to rewrite your messages in this style.</source>
+        <extracomment>Spiegazione sotto il nome di uno stile dell&apos;Editor IA arrivato da un link</extracomment>
+        <translation>Pridajte ho do editora AI a prepisujte správy v tomto štýle.</translation>
+    </message>
+    <message>
+        <source>You created this style.</source>
+        <extracomment>Lo stile dell&apos;Editor IA e&apos; stato creato dall&apos;utente stesso</extracomment>
+        <translation>Tento štýl ste vytvorili vy.</translation>
+    </message>
+    <message>
+        <source>Instructions</source>
+        <extracomment>Istruzioni date all&apos;AI da uno stile dell&apos;Editor IA</extracomment>
+        <translation>Pokyny</translation>
+    </message>
+    <message>
+        <source>Example</source>
+        <extracomment>Esempio d&apos;uso di uno stile dell&apos;Editor IA (testo prima e dopo)</extracomment>
+        <translation>Príklad</translation>
+    </message>
+</context>
+<context>
     <name>AddToFolderPage</name>
     <message>
         <source>Add to folder</source>
@@ -263,6 +317,111 @@
     <message>
         <source>No folders</source>
         <translation>Žiadne zložky</translation>
+    </message>
+</context>
+<context>
+    <name>AiEditorPanel</name>
+    <message>
+        <source>The AI returned no text. Try again or choose another option.</source>
+        <translation>AI nevrátila žiadny text. Skúste to znova alebo vyberte inú možnosť.</translation>
+    </message>
+    <message>
+        <source>The AI request failed: %1</source>
+        <translation>Požiadavka na AI zlyhala: %1</translation>
+    </message>
+    <message>
+        <source>AI Editor</source>
+        <extracomment>Titolo del pannello dell&apos;intelligenza artificiale nel composer (come Telegram Android)</extracomment>
+        <translation>Editor AI</translation>
+    </message>
+    <message>
+        <source>Translate</source>
+        <extracomment>Scheda dell&apos;Editor IA: tradurre il testo</extracomment>
+        <translation>Preložiť</translation>
+    </message>
+    <message>
+        <source>Style</source>
+        <extracomment>Scheda dell&apos;Editor IA: riscrivere il testo in uno stile</extracomment>
+        <translation>Štýl</translation>
+    </message>
+    <message>
+        <source>Fix</source>
+        <extracomment>Scheda dell&apos;Editor IA: correggere gli errori del testo</extracomment>
+        <translation>Opraviť</translation>
+    </message>
+    <message>
+        <source>Original</source>
+        <extracomment>Editor IA: intestazione del testo scritto dall&apos;utente</extracomment>
+        <translation>Pôvodný</translation>
+    </message>
+    <message>
+        <source>To %1</source>
+        <extracomment>Editor IA: lingua di arrivo della traduzione, %1 = nome della lingua</extracomment>
+        <translation>Do %1</translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <extracomment>Editor IA: intestazione del testo prodotto dall&apos;intelligenza artificiale</extracomment>
+        <translation>Výsledok</translation>
+    </message>
+    <message>
+        <source>with emoji</source>
+        <extracomment>Editor IA: interruttore per far aggiungere emoji al testo</extracomment>
+        <translation>s emoji</translation>
+    </message>
+    <message>
+        <source>Copied to clipboard</source>
+        <translation>Skopírované do schránky</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <extracomment>Editor IA: sostituisce il testo del messaggio col risultato</extracomment>
+        <translation>Použiť</translation>
+    </message>
+    <message>
+        <source>Style created.</source>
+        <extracomment>Nuovo stile dell&apos;Editor IA creato</extracomment>
+        <translation>Štýl bol vytvorený.</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <extracomment>Editor IA: crea un nuovo stile</extracomment>
+        <translation>Vytvoriť</translation>
+    </message>
+    <message>
+        <source>Always use in this chat</source>
+        <extracomment>Editor IA: interruttore per riscrivere cosi&apos; ogni messaggio inviato in questa chat</extracomment>
+        <translation>Vždy používať v tomto čete</translation>
+    </message>
+    <message>
+        <source>Every message you send in this chat will be rewritten with these settings.</source>
+        <extracomment>Editor IA: spiegazione sotto «Always use in this chat»</extracomment>
+        <translation>Každá správa, ktorú pošlete v tomto čete, sa prepíše s týmito nastaveniami.</translation>
+    </message>
+    <message>
+        <source>Style deleted.</source>
+        <extracomment>Stile dell&apos;Editor IA eliminato</extracomment>
+        <translation>Štýl bol odstránený.</translation>
+    </message>
+    <message>
+        <source>Style removed from the AI Editor.</source>
+        <extracomment>Stile dell&apos;Editor IA tolto dalla lista</extracomment>
+        <translation>Štýl bol odobraný z editora AI.</translation>
+    </message>
+    <message>
+        <source>The style couldn&apos;t be created: %1</source>
+        <extracomment>Creazione di uno stile dell&apos;Editor IA rifiutata dal server</extracomment>
+        <translation>Štýl sa nepodarilo vytvoriť: %1</translation>
+    </message>
+    <message>
+        <source>Delete style “%1”</source>
+        <extracomment>Editor IA, pressione prolungata su uno stile creato dall&apos;utente</extracomment>
+        <translation>Odstrániť štýl „%1“</translation>
+    </message>
+    <message>
+        <source>Remove “%1” from the AI Editor</source>
+        <extracomment>Editor IA, pressione prolungata su uno stile aggiunto da un link</extracomment>
+        <translation>Odobrať „%1“ z editora AI</translation>
     </message>
 </context>
 <context>
@@ -581,6 +740,39 @@
     <message>
         <source>User has been unblocked.</source>
         <translation>Používateľ bol odblokovaný.</translation>
+    </message>
+</context>
+<context>
+    <name>CameraCapturePage</name>
+    <message>
+        <source>The photo couldn&apos;t be taken: %1</source>
+        <extracomment>Fotocamera dell&apos;app: lo scatto non e&apos; riuscito</extracomment>
+        <translation>Fotku sa nepodarilo urobiť: %1</translation>
+    </message>
+    <message>
+        <source>The camera couldn&apos;t be opened: %1</source>
+        <extracomment>Fotocamera dell&apos;app: la fotocamera non si apre (p.es. usata da un&apos;altra app)</extracomment>
+        <translation>Fotoaparát sa nepodarilo otvoriť: %1</translation>
+    </message>
+    <message>
+        <source>Retake</source>
+        <extracomment>Fotocamera dell&apos;app: scarta lo scatto e torna al mirino</extracomment>
+        <translation>Znova</translation>
+    </message>
+    <message>
+        <source>Use photo</source>
+        <extracomment>Fotocamera dell&apos;app: allega lo scatto al messaggio</extracomment>
+        <translation>Použiť fotku</translation>
+    </message>
+    <message>
+        <source>Mirror</source>
+        <extracomment>Fotocamera dell&apos;app: rovescia il selfie come allo specchio</extracomment>
+        <translation>Zrkadliť</translation>
+    </message>
+    <message>
+        <source>The photo couldn&apos;t be mirrored.</source>
+        <extracomment>Fotocamera dell&apos;app: non si e&apos; potuto specchiare il selfie</extracomment>
+        <translation>Fotku sa nepodarilo zrkadliť.</translation>
     </message>
 </context>
 <context>
@@ -1881,6 +2073,146 @@ Môžete ju odstrániť zo svojho zoznamu. Toto odstránenie je iba lokálne: ni
         <source>Chat background</source>
         <translation>Pozadie četu</translation>
     </message>
+    <message>
+        <source>Type your message first, then tap this button to edit it with AI.</source>
+        <extracomment>Toccato il pulsante AI del composer senza aver scritto nulla</extracomment>
+        <translation>Najprv napíšte správu a potom ťuknite na toto tlačidlo, aby ste ju upravili pomocou AI.</translation>
+    </message>
+    <message>
+        <source>Rewriting your message with AI…</source>
+        <extracomment>Invio con «Always use in this chat» attivo: l&apos;AI sta riscrivendo il messaggio</extracomment>
+        <translation>AI prepisuje vašu správu…</translation>
+    </message>
+    <message>
+        <source>The AI couldn&apos;t rewrite the message: it wasn&apos;t sent.</source>
+        <extracomment>L&apos;AI non ha restituito testo: il messaggio non e&apos; stato inviato</extracomment>
+        <translation>AI nedokázala prepísať správu: nebola odoslaná.</translation>
+    </message>
+    <message>
+        <source>Italian</source>
+        <extracomment>Nomi delle lingue nella lingua dell&apos;app (barra «Traduci in …» della chat)</extracomment>
+        <translation>taliančina</translation>
+    </message>
+    <message>
+        <source>English</source>
+        <translation>angličtina</translation>
+    </message>
+    <message>
+        <source>German</source>
+        <translation>nemčina</translation>
+    </message>
+    <message>
+        <source>French</source>
+        <translation>francúzština</translation>
+    </message>
+    <message>
+        <source>Spanish</source>
+        <translation>španielčina</translation>
+    </message>
+    <message>
+        <source>Portuguese</source>
+        <translation>portugalčina</translation>
+    </message>
+    <message>
+        <source>Polish</source>
+        <translation>poľština</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>slovenčina</translation>
+    </message>
+    <message>
+        <source>Russian</source>
+        <translation>ruština</translation>
+    </message>
+    <message>
+        <source>Ukrainian</source>
+        <translation>ukrajinčina</translation>
+    </message>
+    <message>
+        <source>Dutch</source>
+        <translation>holandčina</translation>
+    </message>
+    <message>
+        <source>Translate to %1</source>
+        <extracomment>Menu della barra di traduzione: traduci la chat in un&apos;altra lingua</extracomment>
+        <translation>Preložiť: %1</translation>
+    </message>
+    <message>
+        <source>Hide translation bar in this chat</source>
+        <extracomment>Menu della barra di traduzione: non proporre piu&apos; la traduzione in questa chat (salvato sull&apos;account)</extracomment>
+        <translation>Skryť panel prekladu v tomto čete</translation>
+    </message>
+    <message>
+        <source>Translate</source>
+        <extracomment>Menu della chat: traduci tutti i messaggi (fa ricomparire la barra di traduzione)</extracomment>
+        <translation>Preložiť</translation>
+    </message>
+    <message>
+        <source>Gallery</source>
+        <extracomment>Menu allegati: foto e immagini dalla galleria</extracomment>
+        <translation>Galéria</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <extracomment>Menu allegati: scatta una foto con la fotocamera</extracomment>
+        <translation>Fotoaparát</translation>
+    </message>
+    <message>
+        <source>Camera is turned off in RooTelegram settings.</source>
+        <extracomment>La fotocamera e&apos; disattivata nei permessi dell&apos;app</extracomment>
+        <translation>Fotoaparát je vypnutý v nastaveniach RooTelegram.</translation>
+    </message>
+    <message>
+        <source>Video</source>
+        <extracomment>Menu allegati: video</extracomment>
+        <translation>Video</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <extracomment>Menu allegati: file/documento</extracomment>
+        <translation>Súbor</translation>
+    </message>
+    <message>
+        <source>Voice</source>
+        <extracomment>Menu allegati: messaggio vocale</extracomment>
+        <translation>Hlasová</translation>
+    </message>
+    <message>
+        <source>Location</source>
+        <extracomment>Menu allegati: posizione</extracomment>
+        <translation>Poloha</translation>
+    </message>
+    <message>
+        <source>Contact</source>
+        <extracomment>Menu allegati: contatto della rubrica</extracomment>
+        <translation>Kontakt</translation>
+    </message>
+    <message>
+        <source>Poll</source>
+        <extracomment>Menu allegati: sondaggio</extracomment>
+        <translation>Anketa</translation>
+    </message>
+    <message>
+        <source>Article</source>
+        <extracomment>Menu allegati: articolo (messaggio impaginato, Premium)</extracomment>
+        <translation>Článok</translation>
+    </message>
+    <message>
+        <source>Stickers</source>
+        <extracomment>Menu allegati: sticker</extracomment>
+        <translation>Nálepky</translation>
+    </message>
+    <message>
+        <source>Emoji</source>
+        <extracomment>Menu allegati: emoji</extracomment>
+        <translation>Emoji</translation>
+    </message>
+    <message>
+        <source>Custom emoji</source>
+        <extracomment>Menu allegati: emoji personalizzate (Premium)</extracomment>
+        <translation>Prémiové emoji</translation>
+    </message>
 </context>
 <context>
     <name>ChatRecentActionsPage</name>
@@ -2041,6 +2373,24 @@ Môžete ju odstrániť zo svojho zoznamu. Toto odstránenie je iba lokálne: ni
     </message>
 </context>
 <context>
+    <name>ChatTranslateBar</name>
+    <message>
+        <source>Show original (%1)</source>
+        <extracomment>Barra di traduzione della chat, traduzione attiva; %1 = lingua originale (es. «inglese»)</extracomment>
+        <translation>Zobraziť originál (%1)</translation>
+    </message>
+    <message>
+        <source>Show original</source>
+        <extracomment>Barra di traduzione della chat, traduzione attiva, lingua originale non riconosciuta</extracomment>
+        <translation>Zobraziť originál</translation>
+    </message>
+    <message>
+        <source>Translate to %1</source>
+        <extracomment>Barra di traduzione della chat; %1 = lingua del telefono (es. «italiano»)</extracomment>
+        <translation>Preložiť: %1</translation>
+    </message>
+</context>
+<context>
     <name>ContactPickerPage</name>
     <message>
         <source>Send contact</source>
@@ -2138,6 +2488,63 @@ Môžete ju odstrániť zo svojho zoznamu. Toto odstránenie je iba lokálne: ni
     <message>
         <source>Enter a description</source>
         <translation>Zadajte popis</translation>
+    </message>
+</context>
+<context>
+    <name>CreateTextStyleDialog</name>
+    <message>
+        <source>Create</source>
+        <extracomment>Conferma della creazione di un nuovo stile dell&apos;Editor IA</extracomment>
+        <translation>Vytvoriť</translation>
+    </message>
+    <message>
+        <source>New AI Editor style</source>
+        <extracomment>Intestazione della pagina per creare uno stile dell&apos;Editor IA</extracomment>
+        <translation>Nový štýl editora AI</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <extracomment>Nome di un nuovo stile dell&apos;Editor IA</extracomment>
+        <translation>Názov</translation>
+    </message>
+    <message>
+        <source>Instructions for the AI</source>
+        <extracomment>Istruzioni per l&apos;AI di un nuovo stile dell&apos;Editor IA</extracomment>
+        <translation>Pokyny pre AI</translation>
+    </message>
+    <message>
+        <source>e.g. Rewrite the text in a polite, formal tone</source>
+        <extracomment>Esempio di istruzioni per uno stile dell&apos;Editor IA</extracomment>
+        <translation>napr. Prepíš text zdvorilým, formálnym tónom</translation>
+    </message>
+    <message>
+        <source>Show me as the creator</source>
+        <extracomment>Interruttore: mostrare l&apos;utente come autore dello stile a chi lo riceve con un link</extracomment>
+        <translation>Zobraziť ma ako autora</translation>
+    </message>
+    <message>
+        <source>People who add your style from a link will see your name.</source>
+        <translation>Kto pridá váš štýl z odkazu, uvidí vaše meno.</translation>
+    </message>
+    <message>
+        <source>Emoji</source>
+        <extracomment>Scelta dell&apos;emoji che rappresenta un nuovo stile dell&apos;Editor IA</extracomment>
+        <translation>Emoji</translation>
+    </message>
+    <message>
+        <source>Tap another emoji to change it.</source>
+        <extracomment>Emoji dello stile scelta; si puo&apos; toccarne un&apos;altra</extracomment>
+        <translation>Ťuknite na iné emoji, ak ho chcete zmeniť.</translation>
+    </message>
+    <message>
+        <source>Choose an emoji for the style.</source>
+        <extracomment>Nessuna emoji scelta per il nuovo stile (obbligatoria)</extracomment>
+        <translation>Vyberte emoji pre štýl.</translation>
+    </message>
+    <message>
+        <source>No custom emoji sets installed: add one from a chat to create a style.</source>
+        <extracomment>Nessun set di emoji personalizzate installato: senza emoji lo stile non si puo&apos; creare</extracomment>
+        <translation>Nie sú nainštalované žiadne sady vlastných emoji: pridajte niektorú z četu, aby ste mohli vytvoriť štýl.</translation>
     </message>
 </context>
 <context>
@@ -4468,6 +4875,22 @@ Môžete ju odstrániť zo svojho zoznamu. Toto odstránenie je iba lokálne: ni
         <source>Open voicecall on GitHub</source>
         <translation>Otvoriť voicecall na GitHube</translation>
     </message>
+    <message>
+        <source>This project uses the photo-album layout algorithm of Telegram for Android by Nikolai Kudashov, ported to JavaScript. Thanks for making it available under the conditions of the GPL v2+!</source>
+        <translation>Tento projekt používa algoritmus rozloženia fotoalbumov z Telegramu pre Android od Nikolaja Kudaševa, prenesený do JavaScriptu. Ďakujeme za jeho sprístupnenie za podmienok licencie GPL v2+!</translation>
+    </message>
+    <message>
+        <source>Open Telegram for Android on GitHub</source>
+        <translation>Otvoriť Telegram pre Android na GitHube</translation>
+    </message>
+    <message>
+        <source>This project bundles the Noto fonts by the Noto Project Authors, so that names and messages written in less common scripts (runes, Coptic, Cherokee, Ethiopic and many more) are shown. Thanks for making them available under the conditions of the SIL Open Font License 1.1!</source>
+        <translation>Tento projekt obsahuje písma Noto od Noto Project Authors, aby sa zobrazovali mená a správy napísané v menej bežných písmach (runy, koptské, čerokízske, etiópske a mnohé ďalšie). Ďakujeme za ich sprístupnenie za podmienok licencie SIL Open Font License 1.1!</translation>
+    </message>
+    <message>
+        <source>Open Noto fonts on GitHub</source>
+        <translation>Otvoriť písma Noto na GitHube</translation>
+    </message>
 </context>
 <context>
     <name>SettingsAppearance</name>
@@ -6545,6 +6968,20 @@ available</source>
     <message>
         <source>If these emoji match your contact&apos;s, the call is end-to-end encrypted</source>
         <translation>Ak sa tieto emoji zhodujú s emoji vášho kontaktu, hovor je šifrovaný end-to-end</translation>
+    </message>
+    <message>
+        <source>This AI Editor style doesn&apos;t exist anymore.</source>
+        <extracomment>Il link a uno stile dell&apos;Editor IA non porta a nessuno stile</extracomment>
+        <translation>Tento štýl editora AI už neexistuje.</translation>
+    </message>
+    <message>
+        <source>The style couldn&apos;t be added: %1</source>
+        <translation>Štýl sa nepodarilo pridať: %1</translation>
+    </message>
+    <message>
+        <source>Style added to the AI Editor.</source>
+        <extracomment>Stile aggiunto all&apos;Editor IA da un link</extracomment>
+        <translation>Štýl bol pridaný do editora AI.</translation>
     </message>
 </context>
 </TS>

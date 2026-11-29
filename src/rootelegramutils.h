@@ -49,6 +49,12 @@ public:
     Q_INVOKABLE void startRecordingVoiceNote();
     Q_INVOKABLE void stopRecordingVoiceNote();
     Q_INVOKABLE QString voiceNotePath();
+    // 4.1 #5: dove la fotocamera dell'app salva lo scatto da inviare (cache dell'app,
+    // mai la home). Toglie gli scatti di sessioni precedenti.
+    Q_INVOKABLE QString newCameraCapturePath();
+    // Selfie «come allo specchio»: rovescia orizzontalmente lo scatto, letto gia'
+    // raddrizzato (EXIF applicato), e lo riscrive al suo posto. false se non riesce.
+    Q_INVOKABLE bool mirrorCameraCapture(const QString &path);
     Q_INVOKABLE VoiceNoteRecordingState getVoiceNoteRecordingState();
     Q_INVOKABLE void startGeoLocationUpdates();
     Q_INVOKABLE void stopGeoLocationUpdates();

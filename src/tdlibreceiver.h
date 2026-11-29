@@ -132,6 +132,7 @@ signals:
     void secretChatUpdated(qlonglong secretChatId, const QVariantMap &secretChat);
     void contactsImported(const QVariantList &importerCount, const QVariantList &userIds);
     void chatIsMarkedAsUnreadUpdated(qlonglong chatId, bool chatIsMarkedAsUnread);
+    void chatIsTranslatableUpdated(qlonglong chatId, bool isTranslatable);
     void chatDraftMessageUpdated(qlonglong chatId, const QVariantMap &draftMessage, const QString &order);
     // La tastiera personalizzata di un bot e' della CHAT: il messaggio che la porta
     // (vuoto = tastiera tolta).
@@ -161,6 +162,12 @@ signals:
     void storyInteractionsReceived(int storyId, const QVariantList &interactions, int totalCount, int totalForwardCount, int totalReactionCount, const QString &nextOffset);
     void textTranslated(const QString &translatedText, const QString &toLanguageCode);
     void messageTextTranslated(qlonglong chatId, qlonglong messageId, const QString &translatedText);
+    void messageRichMessageTranslated(qlonglong chatId, qlonglong messageId, const QVariantMap &richMessage);
+    void chatMessageTranslated(qlonglong chatId, qlonglong messageId, const QVariantMap &formattedText);
+    void aiTextComposed(const QString &requestId, const QString &text, const QVariantMap &formattedText);
+    void aiTextFixed(const QString &requestId, const QVariantMap &fixedText);
+    void textCompositionStylesUpdated(const QVariantList &styles);
+    void textCompositionStyleReceived(const QVariantMap &style, const QString &extra);
     void messagePropertiesReceived(qlonglong chatId, qlonglong messageId, const QVariantMap &properties);
     void proxiesReceived(const QVariantList &proxies);
     void proxyAdded(const QVariantMap &proxy);
@@ -291,6 +298,11 @@ private:
     void processStoriesList(const QVariantMap &receivedInformation);
     void processStoryInteractions(const QVariantMap &receivedInformation);
     void processFormattedText(const QVariantMap &receivedInformation);
+    void processRichMessage(const QVariantMap &receivedInformation);
+    void processUpdateChatIsTranslatable(const QVariantMap &receivedInformation);
+    void processFixedText(const QVariantMap &receivedInformation);
+    void processUpdateTextCompositionStyles(const QVariantMap &receivedInformation);
+    void processTextCompositionStyle(const QVariantMap &receivedInformation);
     void processMessageProperties(const QVariantMap &receivedInformation);
     void processUpdateChatAction(const QVariantMap &receivedInformation);
 };

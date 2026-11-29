@@ -291,6 +291,40 @@ AccordionItem {
                 font.pixelSize: Theme.fontSizeExtraSmall
                 anchors.horizontalCenter: parent.horizontalCenter
             }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - (2 * Theme.horizontalPageMargin)
+                wrapMode: Text.Wrap
+                text: qsTr("This project uses the photo-album layout algorithm of Telegram for Android by Nikolai Kudashov, ported to JavaScript. Thanks for making it available under the conditions of the GPL v2+!")
+                font.pixelSize: Theme.fontSizeExtraSmall
+                anchors.horizontalCenter: parent.horizontalCenter
+            }
+
+            Text {
+                text: "<a href=\"https://github.com/DrKLO/Telegram\">" + qsTr("Open Telegram for Android on GitHub") + "</a>"
+                anchors.horizontalCenter: parent.horizontalCenter
+                font.pixelSize: Theme.fontSizeSmall
+                linkColor: Theme.highlightColor
+                onLinkActivated: Qt.openUrlExternally("https://github.com/DrKLO/Telegram")
+            }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - (2 * Theme.horizontalPageMargin)
+                wrapMode: Text.Wrap
+                text: qsTr("This project bundles the Noto fonts by the Noto Project Authors, so that names and messages written in less common scripts (runes, Coptic, Cherokee, Ethiopic and many more) are shown. Thanks for making them available under the conditions of the SIL Open Font License 1.1!")
+                font.pixelSize: Theme.fontSizeExtraSmall
+                anchors.horizontalCenter: parent.horizontalCenter
+            }
+
+            Text {
+                text: "<a href=\"https://github.com/notofonts\">" + qsTr("Open Noto fonts on GitHub") + "</a>"
+                anchors.horizontalCenter: parent.horizontalCenter
+                font.pixelSize: Theme.fontSizeSmall
+                linkColor: Theme.highlightColor
+                onLinkActivated: Qt.openUrlExternally("https://github.com/notofonts")
+            }
         }
     }
 }

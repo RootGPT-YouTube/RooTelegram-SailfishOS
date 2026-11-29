@@ -163,9 +163,6 @@ AccordionItem {
                     description: qsTr("Who can send you voice messages and video notes (round videos). Premium feature.")
                     // Voci: 0=Tutti(AllowAll), 1=Nessuno(RestrictAll), 2=Solo i selezionati
                     // (AllowUsers), 3=Tutti tranne (RestrictUsers).
-                    function isPremium() {
-                        return !!(tdLibWrapper.userInformation && tdLibWrapper.userInformation.is_premium);
-                    }
                     function refreshIndex() {
                         if (tdLibWrapper.getUserPrivacySettingAllowedUserIds(voiceSetting).length > 0) {
                             currentIndex = 2;     // Solo i selezionati
@@ -176,8 +173,7 @@ AccordionItem {
                         }
                     }
                     function applyVoiceRule(rule) {
-                        if (!isPremium()) {
-                            appNotification.show(qsTr("This is a Premium-only feature."));
+                        if (!appWindow.requirePremium()) {   // 4.1 #8: avviso unico
                             refreshIndex();
                             return;
                         }
@@ -185,8 +181,7 @@ AccordionItem {
                     }
                     // allow=true: "Solo i selezionati"; allow=false: "Tutti tranne".
                     function chooseSelectedUsers(allow) {
-                        if (!isPremium()) {
-                            appNotification.show(qsTr("This is a Premium-only feature."));
+                        if (!appWindow.requirePremium()) {   // 4.1 #8: avviso unico
                             refreshIndex();
                             return;
                         }

@@ -29,10 +29,12 @@
 var tdLibWrapper;
 var appNotification;
 var showLinkMenu;
+var openAddTextStyleLink;   // 4.1 #6: link t.me/addstyle
 function setGlobals(globals) {
     tdLibWrapper = globals.tdLibWrapper;
     appNotification = globals.appNotification;
     showLinkMenu = globals.showLinkMenu;
+    openAddTextStyleLink = globals.openAddTextStyleLink;
 }
 function formatUnreadCount(value) {
     if(value < 1000) {
@@ -1623,6 +1625,15 @@ function handleLink(link) {
         Debug.log("Internal bubble link, nothing to do here: " + link);
         return;
     }
+    // 4.1 #6: stile dell'Editor IA (t.me/addstyle/<nome>, tg://addstyle?slug=<nome>).
+    // Va riconosciuto PRIMA dei link ai messaggi, che hanno anch'essi una "/" dopo t.me/.
+    var addStyleMatch = /^(?:https?:\/\/)?t\.me\/addstyle\/([^\/?#]+)/i.exec(link)
+            || /^tg:\/\/addstyle\?(?:.*&)?slug=([^&#]+)/i.exec(link);
+    if (addStyleMatch) {
+        openAddTextStyleLink(decodeURIComponent(addStyleMatch[1]));
+        return;
+    }
+
     if ( (link.indexOf(tMePrefix) === 0 && link.substring(tMePrefix.length).indexOf("/") > 0) ||
          (link.indexOf(tMePrefixHttp) === 0 && link.substring(tMePrefixHttp.length).indexOf("/") > 0) ||
           link.indexOf("tg://privatepost") === 0 ||

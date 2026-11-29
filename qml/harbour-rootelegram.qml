@@ -370,11 +370,75 @@ ApplicationWindow
         onTgUrlFound: {
             Functions.handleLink(tgUrl);
         }
+        // 4.1 #8, rete di sicurezza: qualunque richiesta rifiutata dal server perche'
+        // serve Telegram Premium (errore MTProto «PREMIUM_ACCOUNT_REQUIRED» e simili)
+        // mostra lo stesso avviso, da qualunque pagina parta. Cosi' anche le funzioni
+        // che non sappiamo in anticipo essere Premium non falliscono in silenzio.
+        onErrorReceived: {
+            if (/PREMIUM.*REQUIRED/.test(message)) {
+                appWindow.showPremiumRequired();
+            }
+            if (extra === "searchTextCompositionStyle:" + appWindow.pendingTextStyleName) {
+                appWindow.pendingTextStyleName = "";
+                //: Il link a uno stile dell'Editor IA non porta a nessuno stile
+                appNotification.show(qsTr("This AI Editor style doesn't exist anymore."));
+            }
+            if (extra.indexOf("addTextCompositionStyle:") === 0 && !/PREMIUM.*REQUIRED/.test(message)) {
+                appNotification.show(qsTr("The style couldn't be added: %1").arg(message));
+            }
+        }
+        // 4.1 #6: risposta a searchTextCompositionStyle partita da un link t.me/addstyle.
+        onTextCompositionStyleReceived: {
+            if (appWindow.pendingTextStyleName !== "" && extra === "searchTextCompositionStyle:" + appWindow.pendingTextStyleName) {
+                appWindow.pendingTextStyleName = "";
+                pageStack.push(Qt.resolvedUrl("pages/AddTextStyleDialog.qml"), { style: style });
+            }
+        }
+        onOkReceived: {
+            if (request.indexOf("addTextCompositionStyle:") === 0) {
+                //: Stile aggiunto all'Editor IA da un link
+                appNotification.show(qsTr("Style added to the AI Editor."));
+            }
+        }
+    }
+
+    // 4.1 #6: link t.me/addstyle/<nome> (Functions.handleLink): prima si cerca lo stile,
+    // poi AddTextStyleDialog lo mostra e propone di aggiungerlo.
+    property string pendingTextStyleName: ""
+    function openAddTextStyleLink(name) {
+        if (!name) return;
+        pendingTextStyleName = name;
+        tdLibWrapper.searchTextCompositionStyle(name);
     }
 
     AppNotification {
         id: appNotification
         parent: pageStack.currentPage
+    }
+
+    // 4.1 #8: avviso unico per le funzioni riservate a Telegram Premium.
+    readonly property bool isPremium: !!(tdLibWrapper.userInformation && tdLibWrapper.userInformation.is_premium)
+    property double premiumNoticeShownAt: 0
+    function showPremiumRequired() {
+        // Una richiesta rifiutata puo' arrivare insieme al controllo preventivo o in
+        // raffica (piu' messaggi): un avviso solo ogni 3 secondi.
+        var now = Date.now();
+        if (now - premiumNoticeShownAt < 3000) {
+            return;
+        }
+        premiumNoticeShownAt = now;
+        // Stessa stringa (e stesse traduzioni) di Impostazioni -> Privacy.
+        appNotification.show(qsTranslate("SettingsPrivacy", "This is a Premium-only feature."));
+    }
+    // Controllo preventivo, per le funzioni che sappiamo essere Premium:
+    //   if (!appWindow.requirePremium()) return;
+    // Restituisce true se l'account ha Premium; altrimenti mostra l'avviso.
+    function requirePremium() {
+        if (isPremium) {
+            return true;
+        }
+        showPremiumRequired();
+        return false;
     }
 
     // Tocco su un link web in un messaggio: menu «Apri link» / «Copia link»
@@ -421,7 +485,8 @@ ApplicationWindow
         Functions.setGlobals({
             tdLibWrapper: tdLibWrapper,
             appNotification: appNotification,
-            showLinkMenu: appWindow.showLinkMenu
+            showLinkMenu: appWindow.showLinkMenu,
+            openAddTextStyleLink: appWindow.openAddTextStyleLink
         });
         // Classic: la pagina iniziale c'è già, currentPage potrebbe non cambiare.
         applyClassicPageBackground(pageStack.currentPage);

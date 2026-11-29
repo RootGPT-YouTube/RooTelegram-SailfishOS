@@ -46,6 +46,15 @@ Page {
     // traduzione a sinistra e il tasto invio tondo blu a destra.
     readonly property bool classic: BarbaraTheme.classic
 
+    // 4.1 #7: i tondi della riga di formattazione (✦Ai, M, ‖, S, U, I, B) avevano il
+    // fondo trasparente e solo un bordo al 40%: sopra uno sfondo con foto sparivano
+    // (screenshot dell'utente). Ora un disco pieno semitrasparente del colore del tema,
+    // come i fumetti, e l'inchiostro del tema (in Classic chiaro primaryColor era bianco).
+    readonly property color formatButtonFill: chatPage.neon ? Qt.rgba(0.10, 0.04, 0, 0.78)
+                                            : (BarbaraTheme.active ? Theme.rgba(BarbaraTheme.panel, 0.9)
+                                                                   : Theme.rgba(Theme.highlightDimmerColor, 0.85))
+    readonly property color formatButtonInk: BarbaraTheme.active ? BarbaraTheme.ink : Theme.primaryColor
+
     // Traduzione in inglese del testo del composer (globo). Condivisa dal globo
     // della riga formato e da quello dentro la pillola del tema Classic.
     function translateComposerToEnglish() {
@@ -66,6 +75,285 @@ Page {
             tdLibWrapper.translateText(composerText(), chatPage.translateOutgoingLanguage)
         } else {
             appNotification.show(qsTr("Type your message first, then tap this button to translate it to English!"))
+        }
+    }
+
+    // 4.1 #6: il pulsante AI del composer (al posto del globo) apre l'Editor IA sul
+    // testo scritto. La vecchia traduzione diretta in inglese ora e' la scheda Traduci.
+    function openAiEditor() {
+        // Come in sendMessage(): la parola ancora in composizione nell'IME non e' nel documento.
+        if (Qt.inputMethod) {
+            Qt.inputMethod.commit();
+        }
+        var text = composerText();
+        if (text.trim().length === 0) {
+            //: Toccato il pulsante AI del composer senza aver scritto nulla
+            appNotification.show(qsTr("Type your message first, then tap this button to edit it with AI."));
+            return;
+        }
+        aiEditorPanel.open(text, chatPage.translateOutgoingLanguage, chatInformation.id);
+    }
+
+    // ===== 4.1 #2: «Traduci la chat» (barra come su Telegram per Android) =====
+    // TDLib dice se la traduzione va proposta (chat.is_translatable = permesso del
+    // server E Premium) ma non in che lingua sono i messaggi: Android la riconosce sul
+    // telefono. Qui un riconoscimento semplice dalle parole piu' comuni delle lingue
+    // dell'app, sugli ultimi messaggi ricevuti: se sono gia' nella lingua del telefono
+    // la barra non compare (niente «traduci l'italiano in italiano»).
+    Timer {
+        id: chatTranslateDetectTimer
+        interval: 800
+        onTriggered: chatPage.refreshChatTranslateSuggestion()
+    }
+    property bool chatTranslateOn: false
+    property bool chatTranslateHidden: false
+    property string chatTranslateSource: ""     // lingua riconosciuta dei messaggi
+    property bool chatTranslateSuggested: false
+    property string chatTranslateTarget: translateTargetLanguage
+    property var chatTranslations: ({})         // id messaggio -> testo tradotto
+    property var chatTranslationsPending: ({})
+    property int chatTranslationsVersion: 0
+    // chatTranslateForced: richiesta esplicita dal menu «Traduci» (chatInformation puo'
+    // ancora dire is_translatable=false finche' non arriva l'aggiornamento).
+    property bool chatTranslateForced: false
+    readonly property bool chatTranslateBarVisible: (!!(chatInformation && chatInformation.is_translatable) || chatTranslateForced)
+                                                    && !chatTranslateHidden && (chatTranslateSuggested || chatTranslateOn)
+
+    readonly property var chatLanguageWords: ({
+        "it": ["il","lo","gli","che","di","non","per","una","sono","con","anche","come","questo","questa","ho","hai","perché","perche","ma","mi","ti","del","della","nel","è","molto","grazie","ciao"],
+        "en": ["the","and","is","are","you","to","of","that","this","for","with","have","not","what","was","my","but","it's","i'm","just","thanks","from","they","will","can"],
+        "de": ["der","die","das","und","ist","nicht","ich","du","ein","eine","mit","auf","zu","es","wir","auch","aber","danke","ja","nein","sind","oder"],
+        "fr": ["le","les","et","est","je","tu","pas","une","des","que","qui","pour","avec","dans","ce","vous","merci","mais","sur","sont","c'est"],
+        "es": ["el","los","las","y","es","que","de","en","un","una","por","con","para","pero","gracias","muy","está","yo","como","más"],
+        "pl": ["się","nie","jest","że","na","to","jak","co","ale","tak","dla","już","czy","mnie","dziękuję","bardzo"],
+        "sk": ["je","sa","že","nie","som","ako","ale","aj","so","pre","už","ďakujem","veľmi","alebo","sme"],
+        "ru": ["и","в","не","на","что","я","ты","это","как","с","но","он","она","мы","спасибо","да","нет","так","всё","все"]
+    })
+    function detectLanguage(text) {
+        if (!text) return "";
+        var words = text.toLowerCase().replace(/[.,!?;:()"«»“”…]/g, " ").split(/\s+/);
+        var best = "", bestScore = 0, second = 0;
+        for (var lang in chatLanguageWords) {
+            var list = chatLanguageWords[lang], score = 0;
+            for (var i = 0; i < words.length; i++) {
+                if (words[i] !== "" && list.indexOf(words[i]) !== -1) score++;
+            }
+            if (score > bestScore) { second = bestScore; bestScore = score; best = lang; }
+            else if (score > second) { second = score; }
+        }
+        return (bestScore >= 2 && bestScore > second) ? best : "";
+    }
+    function messagePlainText(message) {
+        if (!message || !message.content) return "";
+        if (message.content.text && message.content.text.text) return message.content.text.text;
+        if (message.content.caption && message.content.caption.text) return message.content.caption.text;
+        return "";
+    }
+    function refreshChatTranslateSuggestion() {
+        if (!chatInformation || !chatInformation.is_translatable) {
+            chatTranslateSuggested = false;
+            return;
+        }
+        var counts = {}, recognised = 0, n = chatModel.rowCount();
+        for (var i = n - 1; i >= 0 && i >= n - 40; i--) {
+            var m = chatModel.getMessage(i);
+            if (!m || m.is_outgoing) continue;
+            var lang = detectLanguage(messagePlainText(m));
+            if (lang === "") continue;
+            counts[lang] = (counts[lang] || 0) + 1;
+            recognised++;
+        }
+        var top = "", topCount = 0;
+        for (var l in counts) {
+            if (counts[l] > topCount) { top = l; topCount = counts[l]; }
+        }
+        // Proposta se almeno 3 messaggi riconosciuti e la lingua piu' frequente non e'
+        // quella in cui si traduce.
+        chatTranslateSuggested = recognised >= 3 && top !== "" && top !== chatTranslateTarget;
+        if (!chatTranslateOn) {
+            chatTranslateSource = chatTranslateSuggested ? top : "";
+        }
+    }
+    // Il formattedText tradotto (con le entita'), o null.
+    function chatTranslationFor(messageId, version) {
+        var t = chatTranslations[String(messageId)];
+        return t ? t : null;
+    }
+    function requestChatTranslation(message) {
+        var key = String(message.id);
+        if (chatTranslations[key] || chatTranslationsPending[key]) return;
+        chatTranslationsPending[key] = true;
+        tdLibWrapper.translateChatMessage(chatInformation.id, message.id, chatTranslateTarget);
+    }
+    function setChatTranslateOn(on) {
+        chatTranslateOn = on;
+    }
+    function forceChatTranslation() {
+        if (!chatInformation.is_translatable) {
+            // Annulla un «Nascondi» precedente (salvato sull'account).
+            tdLibWrapper.toggleChatIsTranslatable(chatInformation.id, true);
+        }
+        chatTranslateForced = true;
+        chatTranslateHidden = false;
+        chatTranslateOn = true;
+    }
+    function setChatTranslateTarget(code) {
+        if (code === chatTranslateTarget) return;
+        chatTranslateTarget = code;
+        chatTranslations = ({});
+        chatTranslationsPending = ({});
+        chatTranslationsVersion++;
+        chatTranslateOn = true;
+    }
+    //: Nomi delle lingue nella lingua dell'app (barra «Traduci in …» della chat)
+    function languageDisplayName(code) {
+        switch (code) {
+        case "it": return qsTr("Italian");
+        case "en": return qsTr("English");
+        case "de": return qsTr("German");
+        case "fr": return qsTr("French");
+        case "es": return qsTr("Spanish");
+        case "pt": return qsTr("Portuguese");
+        case "pl": return qsTr("Polish");
+        case "sk": return qsTr("Slovak");
+        case "ru": return qsTr("Russian");
+        case "uk": return qsTr("Ukrainian");
+        case "nl": return qsTr("Dutch");
+        default: return code;
+        }
+    }
+    function openChatTranslateSettings() {
+        var actions = [];
+        var codes = ["it", "en", "de", "fr", "es", "pt", "pl", "sk", "ru", "uk", "nl"];
+        for (var i = 0; i < codes.length; i++) {
+            (function(code) {
+                if (code === chatTranslateTarget) return;
+                actions.push({
+                    //: Menu della barra di traduzione: traduci la chat in un'altra lingua
+                    text: qsTr("Translate to %1").arg(languageDisplayName(code)),
+                    callback: function() { chatPage.setChatTranslateTarget(code); }
+                });
+            })(codes[i]);
+        }
+        actions.push({
+            //: Menu della barra di traduzione: non proporre piu' la traduzione in questa chat (salvato sull'account)
+            text: qsTr("Hide translation bar in this chat"),
+            destructive: true,
+            callback: function() {
+                chatPage.chatTranslateHidden = true;
+                chatPage.chatTranslateForced = false;
+                chatPage.chatTranslateOn = false;
+                tdLibWrapper.toggleChatIsTranslatable(chatInformation.id, false);
+            }
+        });
+        messageNeonMenu.open(actions);
+    }
+    Connections {
+        target: tdLibWrapper
+        onChatMessageTranslated: {
+            if (chatId !== chatPage.chatInformation.id) return;
+            var key = String(messageId);
+            delete chatPage.chatTranslationsPending[key];
+            if (formattedText && formattedText.text && formattedText.text !== "") {
+                chatPage.chatTranslations[key] = formattedText;
+                chatPage.chatTranslationsVersion++;
+            }
+        }
+    }
+
+    // 4.1 #6, «Always use in this chat»: con la regola attiva il testo passa dall'AI e
+    // parte riscritto. Se l'AI fallisce il messaggio NON parte e resta nel composer.
+    property string aiRuleJson: ""
+    function refreshAiRule() {
+        aiRuleJson = chatInformation && chatInformation.id ? appSettings.aiEditorChatRule(chatInformation.id) : "";
+    }
+    property bool aiRewriteBypass: false
+    property string aiAutoId: ""
+    property string aiAutoTranslateLanguage: ""
+    property var aiAutoSendDate: undefined
+    property string aiAutoOriginal: ""
+    property int aiAutoCounter: 0
+    function aiRewriteThenSend(ruleJson, text, sendDate) {
+        var rule;
+        try { rule = JSON.parse(ruleJson); } catch (e) { return false; }
+        if (aiAutoId !== "" || aiAutoTranslateLanguage !== "") {
+            return true;   // riscrittura gia' in corso: niente doppio invio
+        }
+        aiAutoSendDate = sendDate;
+        // Chi chiama (tasto invio, Invio) svuota il composer appena sendMessage()
+        // ritorna: se l'AI fallisce il testo si rimette qui, non va perso.
+        aiAutoOriginal = text;
+        aiAutoCounter++;
+        var id = "aiauto" + aiAutoCounter;
+        if (rule.mode === "translate" && !rule.emoji) {
+            aiAutoTranslateLanguage = rule.language || "en";
+            tdLibWrapper.translateText(text, aiAutoTranslateLanguage);
+        } else {
+            if (!appWindow.requirePremium()) {
+                // Premium scaduto dopo aver acceso la regola: si invia il testo cosi'
+                // com'e' (l'avviso Premium e' gia' a schermo) invece di perderlo.
+                aiAutoOriginal = "";
+                return false;
+            }
+            aiAutoId = id;
+            if (rule.mode === "fix") {
+                tdLibWrapper.fixTextWithAi(id, text);
+            } else if (rule.mode === "style") {
+                tdLibWrapper.composeTextWithAi(id, text, "", rule.style || "", !!rule.emoji);
+            } else {
+                tdLibWrapper.composeTextWithAi(id, text, rule.language || "en", "", true);
+            }
+        }
+        //: Invio con «Always use in this chat» attivo: l'AI sta riscrivendo il messaggio
+        appNotification.show(qsTr("Rewriting your message with AI…"));
+        return true;
+    }
+    function aiAutoFinish(text) {
+        aiAutoId = "";
+        aiAutoTranslateLanguage = "";
+        if (!text || text.trim() === "") {
+            //: L'AI non ha restituito testo: il messaggio non e' stato inviato
+            appNotification.show(qsTr("The AI couldn't rewrite the message: it wasn't sent."));
+            aiAutoRestore();
+            return;
+        }
+        // Quel che l'utente ha scritto nel frattempo non si perde: si rimette dopo l'invio.
+        var typedMeanwhile = composerText();
+        setComposerText(text);
+        aiRewriteBypass = true;
+        sendMessage(aiAutoSendDate);
+        setComposerText(typedMeanwhile);
+        aiAutoOriginal = "";
+    }
+    function aiAutoRestore() {
+        if (aiAutoOriginal !== "" && composerText().trim() === "") {
+            setComposerText(aiAutoOriginal);
+        }
+        aiAutoOriginal = "";
+    }
+    Connections {
+        target: tdLibWrapper
+        onAiTextComposed: {
+            if (chatPage.aiAutoId !== "" && requestId === chatPage.aiAutoId) chatPage.aiAutoFinish(text);
+        }
+        onAiTextFixed: {
+            if (chatPage.aiAutoId !== "" && requestId === chatPage.aiAutoId) chatPage.aiAutoFinish(fixedText.text ? fixedText.text.text : "");
+        }
+        onTextTranslated: {
+            if (chatPage.aiAutoTranslateLanguage !== "" && toLanguageCode === chatPage.aiAutoTranslateLanguage) {
+                chatPage.aiAutoFinish(chatPage.translatedHtmlToComposerMarkdown(translatedText));
+            }
+        }
+        onErrorReceived: {
+            if ((chatPage.aiAutoId !== "" && (extra === "aiCompose:" + chatPage.aiAutoId || extra === "aiFix:" + chatPage.aiAutoId))
+                    || (chatPage.aiAutoTranslateLanguage !== "" && extra === "translateText:" + chatPage.aiAutoTranslateLanguage)) {
+                chatPage.aiAutoId = "";
+                chatPage.aiAutoTranslateLanguage = "";
+                chatPage.aiAutoRestore();
+                if (!/PREMIUM.*REQUIRED/.test(message)) {
+                    appNotification.show(qsTr("The AI couldn't rewrite the message: it wasn't sent."));
+                }
+            }
         }
     }
 
@@ -734,6 +1022,16 @@ Page {
         if (attachmentPreviewRow.isLocation && !attachmentPreviewRow.locationData) {
             appNotification.show(qsTr("Still obtaining your position, please wait…"));
             return;
+        }
+        // 4.1 #6: «Always use in this chat» (solo testo nuovo: niente modifiche ne' allegati).
+        if (aiRewriteBypass) {
+            aiRewriteBypass = false;
+        } else if (newMessageColumn.editMessageId === "0" && !attachmentPreviewRow.visible) {
+            var aiRule = appSettings.aiEditorChatRule(chatInformation.id);
+            var aiText = composerText();
+            if (aiRule !== "" && aiText.trim() !== "" && aiRewriteThenSend(aiRule, aiText, sendDate)) {
+                return;
+            }
         }
         chatPage.stopTyping();   // #17: ferma "sta scrivendo" all'invio
         var messageEntities = getComposerEntitiesForSend();
@@ -1845,6 +2143,7 @@ Page {
     }
 
     Component.onCompleted: {
+        refreshAiRule();   // 4.1 #6: «AI» evidenziato se la chat ha la regola dell'Editor IA
         initializePage();
     }
 
@@ -2171,6 +2470,7 @@ Page {
     Connections {
         target: chatModel
         onMessagesReceived: {
+            chatTranslateDetectTimer.restart();   // 4.1 #2
             var proxyIndex = chatProxyModel.mapRowFromSource(modelIndex, -1);
             Debug.log("[ChatPage] Messages received, view has ", chatView.count, " messages, last known message index ", proxyIndex, "("+modelIndex+"), own messages were read before index ", lastReadSentIndex);
             if (totalCount === 0) {
@@ -2574,6 +2874,17 @@ Page {
                 // singole voci che in quella chat non hanno senso.
                 visible: !stickerPickerLoader.active && !voiceNoteOverlayLoader.active && !messageOverlayLoader.active && !stickerSetOverlayLoader.active
 
+                // 4.1 #2: «Traduci», come nel menu della chat di Telegram per Android. Serve a
+                // far tornare la barra dopo «Nascondi» (che la spegne sul server) e a tradurre
+                // chat la cui lingua il nostro riconoscimento non ha capito.
+                MenuItem {
+                    visible: appWindow.isPremium && !chatPage.chatTranslateBarVisible
+                             && !!chatInformation && chatInformation.id !== chatPage.myUserId
+                    //: Menu della chat: traduci tutti i messaggi (fa ricomparire la barra di traduzione)
+                    text: qsTr("Translate")
+                    onClicked: chatPage.forceChatTranslation()
+                }
+
                 // Classic: sfondo di questa chat (Telegram lo permette nelle chat
                 // private e segrete; nei gruppi serve il potenziamento).
                 MenuItem {
@@ -2890,6 +3201,16 @@ Page {
                         pinnedMessageItem.pinnedMessage = undefined;
                     }
                 }
+                // 4.1 #2: «Traduci in …» / «Mostra originale (…)», come su Telegram per Android.
+                ChatTranslateBar {
+                    id: chatTranslateBar
+                    visible: chatPage.chatTranslateBarVisible
+                    translated: chatPage.chatTranslateOn
+                    targetName: chatPage.languageDisplayName(chatPage.chatTranslateTarget)
+                    sourceName: chatPage.chatTranslateSource !== "" ? chatPage.languageDisplayName(chatPage.chatTranslateSource) : ""
+                    onToggleRequested: chatPage.setChatTranslateOn(!chatPage.chatTranslateOn)
+                    onSettingsRequested: chatPage.openChatTranslateSettings()
+                }
                 BackgroundItem {
                     id: joinRequestsBanner
                     width: parent.width
@@ -2933,7 +3254,7 @@ Page {
                 Item {
                     id: chatViewItem
                     width: parent.width
-                    height: parent.height - headerRow.height - pinnedMessageItem.height - joinRequestsBanner.height - botKeyboardPanel.height - newMessageColumn.height - selectedMessagesActions.height
+                    height: parent.height - headerRow.height - pinnedMessageItem.height - chatTranslateBar.height - joinRequestsBanner.height - botKeyboardPanel.height - newMessageColumn.height - selectedMessagesActions.height
 
                     property int previousHeight;
 
@@ -3887,43 +4208,75 @@ Page {
                         visible: false
                     }
 
-                    Flickable {
+                    // 4.1 #4: il menu allegati non e' piu' una fila da scorrere (le ultime voci
+                    // restavano nascoste a destra) ma una scheda a comparsa con TUTTE le voci in
+                    // griglia, icona ed etichetta, come il menu allegati di Telegram per Android.
+                    // Il nome resta «Flickable» per i tanti punti che usano isNeeded.
+                    Item {
                         id: attachmentOptionsFlickable
 
                         property bool isNeeded: false
                         width: chatPage.width
                         x: -Theme.horizontalPageMargin
-                        height: isNeeded && !inlineQuery.userNameIsValid ? attachmentOptionsRow.height : 0
+                        height: isNeeded && !inlineQuery.userNameIsValid ? attachmentCard.height + Theme.paddingMedium : 0
                         Behavior on height { SmoothedAnimation { duration: 200 } }
                         visible: height > 0
-                        contentHeight: attachmentOptionsRow.height
-                        contentWidth: Math.max(width, attachmentOptionsRow.width)
-                        property bool fadeRight: (attachmentOptionsRow.width-contentX) > width
-                        property bool fadeLeft: !fadeRight && contentX > 0
-                        layer.enabled: fadeRight || fadeLeft
-                        layer.effect: OpacityRampEffectBase {
-                            direction: attachmentOptionsFlickable.fadeRight ? OpacityRamp.LeftToRight : OpacityRamp.RightToLeft
-                            source: attachmentOptionsFlickable
-                            slope: 4
-                            offset: 0.75
+                        clip: true
+
+                        Rectangle {
+                            id: attachmentCard
+                            x: Theme.paddingMedium
+                            width: parent.width - 2 * Theme.paddingMedium
+                            height: attachmentOptionsRow.height + 2 * Theme.paddingMedium
+                            radius: Theme.paddingLarge
+                            color: chatPage.neon ? Qt.rgba(0.10, 0.04, 0, 0.94)
+                                 : (BarbaraTheme.active ? BarbaraTheme.panel : Qt.rgba(Theme.highlightDimmerColor.r, Theme.highlightDimmerColor.g, Theme.highlightDimmerColor.b, 0.96))
+                            border.width: chatPage.neon ? 1 : (BarbaraTheme.active ? BarbaraTheme.borderWidth : 0)
+                            border.color: chatPage.neon ? Theme.rgba("#ff8a3d", 0.5) : (BarbaraTheme.active ? BarbaraTheme.glassBorder : "transparent")
                         }
 
-
-                        Row {
+                        Grid {
                             id: attachmentOptionsRow
-
-                            height: attachImageIconButton.height
-                            x: width <= parent.width ? ((parent.width - width) / 2) : (parent.width - width)
-                            layoutDirection: Qt.RightToLeft
-                            spacing: newMessageColumn.compactAttachmentSpacing
-                            leftPadding: Theme.paddingSmall
-                            rightPadding: Theme.paddingSmall
-
-                            IconButton {
+                            readonly property int cellWidth: Math.floor(attachmentCard.width / columns)
+                            x: attachmentCard.x
+                            y: Theme.paddingMedium
+                            columns: 5
+                            rowSpacing: Theme.paddingSmall
+                            // 4.1 #5: fotocamera dell'app (come Telegram per Android): scatta e allega.
+                            AttachMenuButton {
+                                visible: chatPage.hasSendPrivilege("can_send_photos")
+                                //: Menu allegati: scatta una foto con la fotocamera
+                                attachLabel: qsTr("Camera")
+                                icon.source: "image://theme/icon-m-camera"
+                                onClicked: {
+                                    if (!appSettings.isPermissionGranted("camera")) {
+                                        //: La fotocamera e' disattivata nei permessi dell'app
+                                        appNotification.show(qsTr("Camera is turned off in RooTelegram settings."));
+                                        return;
+                                    }
+                                    attachmentOptionsFlickable.isNeeded = false;
+                                    newMessageColumn.quickEmojiPickerVisible = false;
+                                    newMessageColumn.quickPremiumEmojiPickerVisible = false;
+                                    var cam = pageStack.push(Qt.resolvedUrl("../pages/CameraCapturePage.qml"));
+                                    cam.photoTaken.connect(function(path) {
+                                        attachmentPreviewRow.fileProperties = {
+                                            filePath: path,
+                                            fileName: path.substring(path.lastIndexOf("/") + 1),
+                                            url: "file://" + path,
+                                            mimeType: "image/jpeg",
+                                            fileSize: 0
+                                        };
+                                        attachmentPreviewRow.imagePaths = [ path ];
+                                        attachmentPreviewRow.isPicture = true;
+                                        controlSendButton();
+                                    });
+                                }
+                            }
+                            AttachMenuButton {
                                 id: attachImageIconButton
                                 visible: chatPage.hasSendPrivilege("can_send_photos")
-                                width: newMessageColumn.compactAttachmentButtonSize
-                                height: width
+                                //: Menu allegati: foto e immagini dalla galleria
+                                attachLabel: qsTr("Gallery")
                                 icon.source: "image://theme/icon-m-image"
                                 onClicked: {
                                     if (!appSettings.isPermissionGranted("pictures")) {
@@ -3979,36 +4332,10 @@ Page {
                                     });
                                 }
                             }
-                            IconButton {
-                                visible: !(chatPage.isPrivateChat || chatPage.isSecretChat) && chatPage.hasSendPrivilege("can_send_polls")
-                                width: newMessageColumn.compactAttachmentButtonSize
-                                height: width
-                                icon.source: "image://theme/icon-m-question"
-                                onClicked: {
-                                    pageStack.push(Qt.resolvedUrl("../pages/PollCreationPage.qml"), { "chatId" : chatInformation.id, groupName: chatInformation.title});
-                                    attachmentOptionsFlickable.isNeeded = false;
-                                    newMessageColumn.quickEmojiPickerVisible = false;
-                                    newMessageColumn.quickPremiumEmojiPickerVisible = false;
-                                }
-                            }
-                            // Articolo (messageRichMessage): funzione Premium, e non nelle chat segrete
-                            IconButton {
-                                visible: !chatPage.isSecretChat && chatPage.canSendMessages
-                                         && !!(tdLibWrapper.userInformation && tdLibWrapper.userInformation.is_premium)
-                                width: newMessageColumn.compactAttachmentButtonSize
-                                height: width
-                                icon.source: "image://theme/icon-m-note"
-                                onClicked: {
-                                    pageStack.push(Qt.resolvedUrl("../pages/RichMessageComposerPage.qml"), { "chatId": chatInformation.id, "chatTitle": chatInformation.title });
-                                    attachmentOptionsFlickable.isNeeded = false;
-                                    newMessageColumn.quickEmojiPickerVisible = false;
-                                    newMessageColumn.quickPremiumEmojiPickerVisible = false;
-                                }
-                            }
-                            IconButton {
+                            AttachMenuButton {
                                 visible: chatPage.hasSendPrivilege("can_send_videos")
-                                width: newMessageColumn.compactAttachmentButtonSize
-                                height: width
+                                //: Menu allegati: video
+                                attachLabel: qsTr("Video")
                                 icon.source: "image://theme/icon-m-video"
                                 onClicked: {
                                     if (!appSettings.isPermissionGranted("videos")) {
@@ -4029,31 +4356,10 @@ Page {
                                     })
                                 }
                             }
-                            IconButton {
-                                visible: chatPage.hasSendPrivilege("can_send_voice_notes")
-                                width: newMessageColumn.compactAttachmentButtonSize
-                                height: width
-                                icon.source: "image://theme/icon-m-mic"
-                                icon.sourceSize {
-                                    width: Theme.iconSizeMedium
-                                    height: Theme.iconSizeMedium
-                                }
-                                highlighted: down || voiceNoteOverlayLoader.active
-                                onClicked: {
-                                    if (!appSettings.isPermissionGranted("microphone")) {
-                                        appNotification.show(qsTr("Microphone is turned off in RooTelegram settings."));
-                                        return;
-                                    }
-                                    voiceNoteOverlayLoader.active = !voiceNoteOverlayLoader.active;
-                                    stickerPickerLoader.active = false;
-                                    newMessageColumn.quickEmojiPickerVisible = false;
-                                    newMessageColumn.quickPremiumEmojiPickerVisible = false;
-                                }
-                            }
-                            IconButton {
+                            AttachMenuButton {
                                 visible: chatPage.hasSendPrivilege("can_send_documents")
-                                width: newMessageColumn.compactAttachmentButtonSize
-                                height: width
+                                //: Menu allegati: file/documento
+                                attachLabel: qsTr("File")
                                 icon.source: "image://theme/icon-m-document"
                                 onClicked: {
                                     if (!appSettings.isPermissionGranted("documents")) {
@@ -4074,118 +4380,24 @@ Page {
                                     })
                                 }
                             }
-                            IconButton {
-                                visible: chatPage.hasSendPrivilege("can_send_other_messages")
-                                width: newMessageColumn.compactAttachmentButtonSize
-                                height: width
-                                icon.source: "../../images/icon-m-sticker.svg"
-                                icon.sourceSize {
-                                    width: Theme.iconSizeMedium
-                                    height: Theme.iconSizeMedium
-                                }
-                                highlighted: down || newMessageColumn.quickStickerPickerVisible
+                            // Articolo (messageRichMessage): funzione Premium, e non nelle chat segrete
+                            AttachMenuButton {
+                                visible: !chatPage.isSecretChat && chatPage.canSendMessages
+                                         && !!(tdLibWrapper.userInformation && tdLibWrapper.userInformation.is_premium)
+                                //: Menu allegati: articolo (messaggio impaginato, Premium)
+                                attachLabel: qsTr("Article")
+                                icon.source: "image://theme/icon-m-note"
                                 onClicked: {
-                                    if (!newMessageColumn.quickStickerPickerVisible) {
-                                        newMessageColumn.refreshQuickStickerSets();
-                                    }
-                                    newMessageColumn.quickStickerPickerVisible = !newMessageColumn.quickStickerPickerVisible;
-                                    stickerPickerLoader.active = false;
-                                    voiceNoteOverlayLoader.active = false;
-                                    newMessageColumn.quickEmojiPickerVisible = false;
-                                    newMessageColumn.quickPremiumEmojiPickerVisible = false;
-                                    newMessageColumn.quickGifPickerVisible = false;
-                                }
-                            }
-                            // Tab GIF: libreria delle GIF salvate (come gli sticker, ma animazioni).
-                            IconButton {
-                                id: attachGifIconButton
-                                visible: chatPage.hasSendPrivilege("can_send_other_messages")
-                                width: newMessageColumn.compactAttachmentButtonSize
-                                height: width
-                                // Niente icona dedicata: mostriamo la scritta "GIF" (stile Telegram),
-                                // così resta leggibile su qualsiasi ambiance Silica.
-                                highlighted: down || newMessageColumn.quickGifPickerVisible
-                                onClicked: {
-                                    newMessageColumn.quickGifPickerVisible = !newMessageColumn.quickGifPickerVisible;
-                                    if (newMessageColumn.quickGifPickerVisible) {
-                                        tdLibWrapper.getSavedAnimations();
-                                        newMessageColumn.resolveGifBot();
-                                    }
-                                    stickerPickerLoader.active = false;
-                                    voiceNoteOverlayLoader.active = false;
-                                    newMessageColumn.quickStickerPickerVisible = false;
+                                    pageStack.push(Qt.resolvedUrl("../pages/RichMessageComposerPage.qml"), { "chatId": chatInformation.id, "chatTitle": chatInformation.title });
+                                    attachmentOptionsFlickable.isNeeded = false;
                                     newMessageColumn.quickEmojiPickerVisible = false;
                                     newMessageColumn.quickPremiumEmojiPickerVisible = false;
                                 }
-                                Label {
-                                    anchors.centerIn: parent
-                                    text: "GIF"
-                                    font.pixelSize: Theme.fontSizeTiny
-                                    font.bold: true
-                                    color: attachGifIconButton.highlighted ? Theme.highlightColor
-                                                                           : (attachGifIconButton.down ? Theme.highlightColor : Theme.primaryColor)
-                                }
                             }
-                            IconButton {
-                                id: attachPremiumEmojiIconButton
-                                visible: chatPage.canSendMessages
-                                width: newMessageColumn.compactAttachmentButtonSize
-                                height: width
-                                icon.source: "../../images/icon-m-emoji.svg"
-                                icon.sourceSize {
-                                    width: Theme.iconSizeMedium
-                                    height: Theme.iconSizeMedium
-                                }
-                                highlighted: down || newMessageColumn.quickPremiumEmojiPickerVisible
-                                onClicked: {
-                                    if (newMessageColumn.quickPremiumEmojiSets.length === 0) {
-                                        // i set possono essere arrivati dopo l'apertura della chat
-                                        newMessageColumn.installedCustomEmojiSets = stickerManager.getInstalledCustomEmojiSets();
-                                        newMessageColumn.refreshQuickPremiumEmojiSets();
-                                    }
-                                    if (!newMessageColumn.installedCustomEmojiSets
-                                            || newMessageColumn.installedCustomEmojiSets.length === 0) {
-                                        tdLibWrapper.getInstalledCustomEmojiSets();
-                                    }
-                                    newMessageColumn.quickPremiumEmojiPickerVisible = !newMessageColumn.quickPremiumEmojiPickerVisible;
-                                    stickerPickerLoader.active = false;
-                                    voiceNoteOverlayLoader.active = false;
-                                    newMessageColumn.quickEmojiPickerVisible = false;
-                                    newMessageColumn.quickStickerPickerVisible = false;
-                                    newMessageColumn.quickGifPickerVisible = false;
-                                }
-                                Label {
-                                    anchors.right: parent.right
-                                    anchors.bottom: parent.bottom
-                                    text: "★"
-                                    color: Theme.highlightColor
-                                    font.pixelSize: Theme.fontSizeTiny
-                                }
-                            }
-                            IconButton {
-                                id: attachEmojiIconButton
-                                visible: chatPage.canSendMessages
-                                width: newMessageColumn.compactAttachmentButtonSize
-                                height: width
-                                icon.source: "../../images/icon-m-emoji.svg"
-                                icon.sourceSize {
-                                    width: Theme.iconSizeMedium
-                                    height: Theme.iconSizeMedium
-                                }
-                                highlighted: down || newMessageColumn.quickEmojiPickerVisible
-                                onClicked: {
-                                    newMessageColumn.quickEmojiPickerVisible = !newMessageColumn.quickEmojiPickerVisible;
-                                    newMessageColumn.quickPremiumEmojiPickerVisible = false;
-                                    newMessageColumn.quickStickerPickerVisible = false;
-                                    newMessageColumn.quickGifPickerVisible = false;
-                                    stickerPickerLoader.active = false;
-                                    voiceNoteOverlayLoader.active = false;
-                                }
-                            }
-                            IconButton {
+                            AttachMenuButton {
                                 visible: rootelegramUtils.supportsGeoLocation() && appSettings.isPermissionGranted("location") && chatPage.composerIsEmpty
-                                width: newMessageColumn.compactAttachmentButtonSize
-                                height: width
+                                //: Menu allegati: posizione
+                                attachLabel: qsTr("Location")
                                 icon.source: "image://theme/icon-m-location"
                                 icon.sourceSize {
                                     width: Theme.iconSizeMedium
@@ -4218,11 +4430,32 @@ Page {
                                     });
                                 }
                             }
-                            IconButton {
+                            AttachMenuButton {
+                                visible: chatPage.hasSendPrivilege("can_send_voice_notes")
+                                //: Menu allegati: messaggio vocale
+                                attachLabel: qsTr("Voice")
+                                icon.source: "image://theme/icon-m-mic"
+                                icon.sourceSize {
+                                    width: Theme.iconSizeMedium
+                                    height: Theme.iconSizeMedium
+                                }
+                                highlighted: down || voiceNoteOverlayLoader.active
+                                onClicked: {
+                                    if (!appSettings.isPermissionGranted("microphone")) {
+                                        appNotification.show(qsTr("Microphone is turned off in RooTelegram settings."));
+                                        return;
+                                    }
+                                    voiceNoteOverlayLoader.active = !voiceNoteOverlayLoader.active;
+                                    stickerPickerLoader.active = false;
+                                    newMessageColumn.quickEmojiPickerVisible = false;
+                                    newMessageColumn.quickPremiumEmojiPickerVisible = false;
+                                }
+                            }
+                            AttachMenuButton {
                                 // Invia un contatto dalla rubrica di Sailfish (#7B).
                                 visible: chatPage.composerIsEmpty
-                                width: newMessageColumn.compactAttachmentButtonSize
-                                height: width
+                                //: Menu allegati: contatto della rubrica
+                                attachLabel: qsTr("Contact")
                                 icon.source: "image://theme/icon-m-contact"
                                 icon.sourceSize {
                                     width: Theme.iconSizeMedium
@@ -4241,6 +4474,125 @@ Page {
                                     picker.contactPicked.connect(function(firstName, lastName, phoneNumber) {
                                         tdLibWrapper.sendContactMessage(chatInformation.id, firstName, lastName, phoneNumber, replyId);
                                     });
+                                }
+                            }
+                            AttachMenuButton {
+                                visible: !(chatPage.isPrivateChat || chatPage.isSecretChat) && chatPage.hasSendPrivilege("can_send_polls")
+                                //: Menu allegati: sondaggio
+                                attachLabel: qsTr("Poll")
+                                icon.source: "image://theme/icon-m-question"
+                                onClicked: {
+                                    pageStack.push(Qt.resolvedUrl("../pages/PollCreationPage.qml"), { "chatId" : chatInformation.id, groupName: chatInformation.title});
+                                    attachmentOptionsFlickable.isNeeded = false;
+                                    newMessageColumn.quickEmojiPickerVisible = false;
+                                    newMessageColumn.quickPremiumEmojiPickerVisible = false;
+                                }
+                            }
+                            AttachMenuButton {
+                                visible: chatPage.hasSendPrivilege("can_send_other_messages")
+                                //: Menu allegati: sticker
+                                attachLabel: qsTr("Stickers")
+                                icon.source: "../../images/icon-m-sticker.svg"
+                                icon.sourceSize {
+                                    width: Theme.iconSizeMedium
+                                    height: Theme.iconSizeMedium
+                                }
+                                highlighted: down || newMessageColumn.quickStickerPickerVisible
+                                onClicked: {
+                                    if (!newMessageColumn.quickStickerPickerVisible) {
+                                        newMessageColumn.refreshQuickStickerSets();
+                                    }
+                                    newMessageColumn.quickStickerPickerVisible = !newMessageColumn.quickStickerPickerVisible;
+                                    stickerPickerLoader.active = false;
+                                    voiceNoteOverlayLoader.active = false;
+                                    newMessageColumn.quickEmojiPickerVisible = false;
+                                    newMessageColumn.quickPremiumEmojiPickerVisible = false;
+                                    newMessageColumn.quickGifPickerVisible = false;
+                                }
+                            }
+                            // Tab GIF: libreria delle GIF salvate (come gli sticker, ma animazioni).
+                            AttachMenuButton {
+                                id: attachGifIconButton
+                                visible: chatPage.hasSendPrivilege("can_send_other_messages")
+                                attachLabel: "GIF"
+                                // Niente icona dedicata: mostriamo la scritta "GIF" (stile Telegram),
+                                // così resta leggibile su qualsiasi ambiance Silica.
+                                highlighted: down || newMessageColumn.quickGifPickerVisible
+                                onClicked: {
+                                    newMessageColumn.quickGifPickerVisible = !newMessageColumn.quickGifPickerVisible;
+                                    if (newMessageColumn.quickGifPickerVisible) {
+                                        tdLibWrapper.getSavedAnimations();
+                                        newMessageColumn.resolveGifBot();
+                                    }
+                                    stickerPickerLoader.active = false;
+                                    voiceNoteOverlayLoader.active = false;
+                                    newMessageColumn.quickStickerPickerVisible = false;
+                                    newMessageColumn.quickEmojiPickerVisible = false;
+                                    newMessageColumn.quickPremiumEmojiPickerVisible = false;
+                                }
+                                Label {
+                                    anchors.centerIn: attachGifIconButton.discItem
+                                    text: "GIF"
+                                    font.pixelSize: Theme.fontSizeTiny
+                                    font.bold: true
+                                    color: attachGifIconButton.highlighted ? Theme.highlightColor
+                                                                           : (attachGifIconButton.down ? Theme.highlightColor : Theme.primaryColor)
+                                }
+                            }
+                            AttachMenuButton {
+                                id: attachEmojiIconButton
+                                visible: chatPage.canSendMessages
+                                //: Menu allegati: emoji
+                                attachLabel: qsTr("Emoji")
+                                icon.source: "../../images/icon-m-emoji.svg"
+                                icon.sourceSize {
+                                    width: Theme.iconSizeMedium
+                                    height: Theme.iconSizeMedium
+                                }
+                                highlighted: down || newMessageColumn.quickEmojiPickerVisible
+                                onClicked: {
+                                    newMessageColumn.quickEmojiPickerVisible = !newMessageColumn.quickEmojiPickerVisible;
+                                    newMessageColumn.quickPremiumEmojiPickerVisible = false;
+                                    newMessageColumn.quickStickerPickerVisible = false;
+                                    newMessageColumn.quickGifPickerVisible = false;
+                                    stickerPickerLoader.active = false;
+                                    voiceNoteOverlayLoader.active = false;
+                                }
+                            }
+                            AttachMenuButton {
+                                id: attachPremiumEmojiIconButton
+                                visible: chatPage.canSendMessages
+                                //: Menu allegati: emoji personalizzate (Premium)
+                                attachLabel: qsTr("Custom emoji")
+                                icon.source: "../../images/icon-m-emoji.svg"
+                                icon.sourceSize {
+                                    width: Theme.iconSizeMedium
+                                    height: Theme.iconSizeMedium
+                                }
+                                highlighted: down || newMessageColumn.quickPremiumEmojiPickerVisible
+                                onClicked: {
+                                    if (newMessageColumn.quickPremiumEmojiSets.length === 0) {
+                                        // i set possono essere arrivati dopo l'apertura della chat
+                                        newMessageColumn.installedCustomEmojiSets = stickerManager.getInstalledCustomEmojiSets();
+                                        newMessageColumn.refreshQuickPremiumEmojiSets();
+                                    }
+                                    if (!newMessageColumn.installedCustomEmojiSets
+                                            || newMessageColumn.installedCustomEmojiSets.length === 0) {
+                                        tdLibWrapper.getInstalledCustomEmojiSets();
+                                    }
+                                    newMessageColumn.quickPremiumEmojiPickerVisible = !newMessageColumn.quickPremiumEmojiPickerVisible;
+                                    stickerPickerLoader.active = false;
+                                    voiceNoteOverlayLoader.active = false;
+                                    newMessageColumn.quickEmojiPickerVisible = false;
+                                    newMessageColumn.quickStickerPickerVisible = false;
+                                    newMessageColumn.quickGifPickerVisible = false;
+                                }
+                                Label {
+                                    anchors.right: attachPremiumEmojiIconButton.discItem.right
+                                    anchors.bottom: attachPremiumEmojiIconButton.discItem.bottom
+                                    text: "★"
+                                    color: Theme.highlightColor
+                                    font.pixelSize: Theme.fontSizeTiny
                                 }
                             }
                         }
@@ -5112,8 +5464,8 @@ Page {
                             Rectangle {
                                 anchors.fill: parent
                                 radius: width / 2
-                                // Vetro neon, oppure bordo Silica discreto.
-                                color: chatPage.neon ? Theme.rgba("#ffffff", 0.06) : "transparent"
+                                // 4.1 #7: disco pieno come gli altri tondi della riga.
+                                color: chatPage.formatButtonFill
                                 border.width: 1
                                 border.color: chatPage.neon ? Theme.rgba("#ff8a3d", 0.4) : Theme.rgba(Theme.primaryColor, 0.4)
                             }
@@ -5122,25 +5474,27 @@ Page {
                                 visible: chatPage.neon
                                 anchors.fill: translateGlobeIcon
                                 source: translateGlobeIcon
-                                radius: 8
-                                samples: 17
+                                // Stretto: con 8 l'alone impastava le stelline di ✦Ai.
+                                radius: 4
+                                samples: 9
                                 color: "#ff8a3d"
                                 z: -1
                             }
-                            Image {
+                            // 4.1 #6: «AI» al posto del globo (apre l'Editor IA).
+                            AiSparkleIcon {
                                 id: translateGlobeIcon
                                 anchors.centerIn: parent
-                                source: chatPage.neon ? "image://theme/icon-m-website?#ff9a3d" : "image://theme/icon-m-website"
-                                width: parent.width * 0.62
-                                height: width
-                                sourceSize.width: width
-                                sourceSize.height: height
-                                smooth: true
+                                width: implicitWidth
+                                height: implicitHeight
+                                size: parent.height * 0.36
+                                // Regola «Always use in this chat» attiva: icona evidenziata.
+                                color: chatPage.aiRuleJson !== "" ? Theme.highlightColor
+                                     : (chatPage.neon ? "#ff9a3d" : chatPage.formatButtonInk)
                             }
                             MouseArea {
                                 anchors.fill: parent
                                 enabled: !newMessageColumn.translatingInput
-                                onClicked: chatPage.translateComposerToEnglish()
+                                onClicked: chatPage.openAiEditor()
                             }
                         }
 
@@ -5166,8 +5520,9 @@ Page {
                                     id: selBtn
                                     width: newMessageColumn.compactAttachmentButtonSize
                                     height: width
-                                    opacity: selectionOnlyButtonsRow.hasSelection ? 1.0 : 0.35
-                                    Behavior on opacity { FadeAnimation {} }
+                                    // Spenti senza selezione: sbiadisce la lettera, non il disco
+                                    // (con tutto il pulsante al 35% sparivano sopra le foto).
+                                    readonly property real inkOpacity: selectionOnlyButtonsRow.hasSelection ? 1.0 : 0.4
                                     // Acceso = la selezione ha GIA' quello stile, quindi premendo
                                     // lo si toglie. Senza questo, "si puo' togliere" resterebbe
                                     // vero ma invisibile.
@@ -5177,8 +5532,8 @@ Page {
                                     Rectangle {
                                         anchors.fill: parent
                                         radius: width / 2
-                                        color: chatPage.neon ? Theme.rgba("#ffffff", selBtn.active ? 0.18 : 0.06)
-                                                             : (selBtn.active ? Theme.rgba(Theme.highlightColor, 0.2) : "transparent")
+                                        color: selBtn.active ? (chatPage.neon ? Theme.rgba("#ffffff", 0.18) : Theme.rgba(Theme.highlightColor, 0.35))
+                                                             : chatPage.formatButtonFill
                                         border.width: selBtn.active ? 2 : 1
                                         border.color: chatPage.neon ? Theme.rgba("#ff8a3d", selBtn.active ? 0.9 : 0.4)
                                                                     : Theme.rgba(selBtn.active ? Theme.highlightColor : Theme.primaryColor,
@@ -5190,7 +5545,8 @@ Page {
                                         font.family: modelData.style === "code" ? "monospace" : Theme.fontFamily
                                         font.bold: modelData.style === "spoiler"
                                         font.pixelSize: Theme.fontSizeExtraSmall
-                                        color: selBtn.active ? (chatPage.neon ? "#fff3e6" : Theme.highlightColor) : Theme.primaryColor
+                                        color: selBtn.active ? (chatPage.neon ? "#fff3e6" : Theme.highlightColor) : chatPage.formatButtonInk
+                                        opacity: selBtn.inkOpacity
                                     }
                                     MouseArea {
                                         anchors.fill: parent
@@ -5235,8 +5591,8 @@ Page {
                                     anchors.fill: parent
                                     radius: width / 2
                                     // Vetro neon (più acceso se attivo), oppure bordo Silica discreto.
-                                    color: chatPage.neon ? Theme.rgba("#ffffff", fmtBtn.active ? 0.18 : 0.06)
-                                                         : (fmtBtn.active ? Theme.rgba(Theme.highlightColor, 0.2) : "transparent")
+                                    color: fmtBtn.active ? (chatPage.neon ? Theme.rgba("#ffffff", 0.18) : Theme.rgba(Theme.highlightColor, 0.35))
+                                                         : chatPage.formatButtonFill
                                     border.width: fmtBtn.active ? 2 : 1
                                     border.color: chatPage.neon ? Theme.rgba("#ff8a3d", fmtBtn.active ? 0.9 : 0.4)
                                                                 : Theme.rgba(fmtBtn.active ? Theme.highlightColor : Theme.primaryColor, fmtBtn.active ? 0.9 : 0.4)
@@ -5260,7 +5616,7 @@ Page {
                                     font.underline: modelData.style === "underline"
                                     font.strikeout: modelData.style === "strike"
                                     font.pixelSize: modelData.style === "mono" ? Theme.fontSizeTiny : Theme.fontSizeExtraSmall
-                                    color: fmtBtn.active ? (chatPage.neon ? "#fff3e6" : Theme.highlightColor) : Theme.primaryColor
+                                    color: fmtBtn.active ? (chatPage.neon ? "#fff3e6" : Theme.highlightColor) : chatPage.formatButtonInk
                                 }
                                 MouseArea {
                                     anchors.fill: parent
@@ -5303,16 +5659,19 @@ Page {
                                 border.color: BarbaraTheme.glassBorder
                             }
 
-                            Icon {
+                            // 4.1 #6: «AI» al posto del globo, come Telegram per Android.
+                            AiSparkleIcon {
                                 anchors.centerIn: parent
-                                source: "image://theme/icon-m-website"
-                                color: BarbaraTheme.inkSecondary
+                                width: implicitWidth
+                                height: implicitHeight
+                                size: Theme.fontSizeMedium * 0.9
+                                color: chatPage.aiRuleJson !== "" ? BarbaraTheme.accent : BarbaraTheme.inkSecondary
                                 opacity: newMessageColumn.translatingInput ? 0.4 : 1.0
                             }
                             MouseArea {
                                 anchors.fill: parent
                                 enabled: !newMessageColumn.translatingInput
-                                onClicked: chatPage.translateComposerToEnglish()
+                                onClicked: chatPage.openAiEditor()
                             }
                         }
 
@@ -5909,5 +6268,19 @@ Page {
     // Menù neon a comparsa per il long-press sui messaggi (sostituisce il ContextMenu Silica).
     NeonMenuOverlay {
         id: messageNeonMenu
+    }
+
+    // 4.1 #6: Editor IA (Traduci / Stile / Correggi) sul testo del composer.
+    AiEditorPanel {
+        id: aiEditorPanel
+        onVisibleChanged: chatPage.refreshAiRule()
+        onApplied: chatPage.setComposerText(text)
+        onSendRequested: {
+            chatPage.setComposerText(text);
+            // Il testo arriva gia' dall'Editor IA: la regola della chat non lo riscrive di nuovo.
+            chatPage.aiRewriteBypass = true;
+            chatPage.sendMessage();
+            chatPage.setComposerText("");
+        }
     }
 }

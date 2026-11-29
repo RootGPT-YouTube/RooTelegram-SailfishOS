@@ -30,6 +30,7 @@
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
+#include <QFileInfo>
 #include <QUrl>
 #include <QUrlQuery>
 #include <QDateTime>
@@ -379,6 +380,40 @@ void RooTelegramUtils::stopRecordingVoiceNote()
 {
     LOG("Stop recording voice note...");
     this->audioRecorder.stop();
+}
+
+QString RooTelegramUtils::newCameraCapturePath()
+{
+    const QString dirPath = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + "/camera";
+    QDir dir(dirPath);
+    dir.mkpath(".");
+    // Gli scatti vecchi di piu' di un giorno sono gia' stati inviati (o scartati).
+    const QDateTime limit = QDateTime::currentDateTime().addDays(-1);
+    for (const QFileInfo &info : dir.entryInfoList(QStringList() << "IMG_*.jpg", QDir::Files)) {
+        if (info.lastModified() < limit) {
+            QFile::remove(info.absoluteFilePath());
+        }
+    }
+    return dirPath + "/IMG_" + QDateTime::currentDateTime().toString("yyyyMMdd_HHmmss_zzz") + ".jpg";
+}
+
+bool RooTelegramUtils::mirrorCameraCapture(const QString &path)
+{
+    QImageReader reader(path);
+    // gst-droid puo' aver ruotato i pixel o scritto solo l'EXIF Orientation: leggendo
+    // con autoTransform si specchia sempre l'immagine come la si vede, e il file nuovo
+    // (senza EXIF) resta dritto.
+    reader.setAutoTransform(true);
+    const QImage image = reader.read();
+    if (image.isNull()) {
+        WARN("mirrorCameraCapture: cannot read" << path);
+        return false;
+    }
+    if (!image.mirrored(true, false).save(path, "JPG", 92)) {
+        WARN("mirrorCameraCapture: save failed" << path);
+        return false;
+    }
+    return true;
 }
 
 QString RooTelegramUtils::voiceNotePath()

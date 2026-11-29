@@ -48,6 +48,8 @@
 #include <QSortFilterProxyModel>
 #include <QTimer>
 #include <QPixmapCache>
+#include <QFontDatabase>
+#include <qpa/qplatformfontdatabase.h>
 #include <functional>
 #include <malloc.h>
 
@@ -188,6 +190,50 @@ bool activateRunningInstance()
     return busInterface && busInterface->isServiceRegistered(INTERFACE_NAME);
 }
 
+// [4.1] Qt 5.6 usa un font di ripiego per un alfabeto solo se fontconfig gli ha
+// dato la «lingua» che Qt associa a quel sistema di scrittura
+// (QFontEngineMulti::loadEngine -> findFont(request, m_script) -> match(), che
+// scarta le famiglie senza quel sistema). Per tre dei nostri Noto non succede:
+//  - Runic: Qt vuole la lingua "non", che fontconfig non ha => il font risulta
+//    solo «Symbol» e le rune restano invisibili (il caso segnalato);
+//  - Oriya: c'e' la lingua "or", ma Qt pretende la capability "otlayout:orya" e
+//    il font ha la nuova "ory2";
+//  - Thaana: Qt vuole "div" (fontconfig dice "dv"); qui pero' non basta: il font
+//    non ha la tabella GSUB, che Qt 5.6 esige per il thaana. Lo registriamo lo
+//    stesso, non fa danni, e servira' se un giorno il font ne avra' una.
+// Una regola fontconfig (lingua aggiunta in scansione) non funziona: le lingue
+// sconosciute a fontconfig si perdono nella sua cache, e i font aggiunti a
+// fontconfig fuori da Qt spariscono quando Qt lo reinizializza (provato il
+// 27/11 sul POCO). Resta dichiarare a Qt il sistema di scrittura a mano, con la
+// stessa registrazione che fa lui (QPA). Il database va popolato PRIMA: se lo
+// trovasse gia' non vuoto, initializeDb non leggerebbe piu' i font di sistema.
+struct NotoFontFile { QString fileName; int indexValue; }; // = FontFile di Qt 5.6 (qbasicfontdatabase_p.h), letto da QFontconfigDatabase::fontEngine
+static int registerNotoWritingSystems(const QDir &fontDir)
+{
+    struct Entry { const char *file; const char *family; QFontDatabase::WritingSystem writingSystem; };
+    static const Entry entries[] = {
+        { "NotoSansRunic-Regular.ttf",  "Noto Sans Runic",  QFontDatabase::Runic },
+        { "NotoSansOriya-Regular.ttf",  "Noto Sans Oriya",  QFontDatabase::Oriya },
+        { "NotoSansThaana-Regular.ttf", "Noto Sans Thaana", QFontDatabase::Thaana },
+    };
+    QFontDatabase().families();
+    int registered = 0;
+    for (const Entry &entry : entries) {
+        const QString path = fontDir.filePath(QString::fromLatin1(entry.file));
+        if (!QFile::exists(path)) {
+            continue;
+        }
+        QSupportedWritingSystems writingSystems;
+        writingSystems.setSupported(entry.writingSystem);
+        QPlatformFontDatabase::registerFont(QString::fromLatin1(entry.family), QStringLiteral("Regular"), QString(),
+                                            QFont::Normal, QFont::StyleNormal, QFont::Unstretched,
+                                            true, true, 0, false, writingSystems,
+                                            new NotoFontFile{ path, 0 });
+        registered++;
+    }
+    return registered;
+}
+
 int main(int argc, char *argv[])
 {
     QLoggingCategory::setFilterRules(DEFAULT_LOG_FILTER);
@@ -230,6 +276,25 @@ int main(int argc, char *argv[])
     // Default Qt5 ~10 MB, ma su mobile può salire. Fissiamo 16 MB per tenere
     // un cap predicibile senza penalizzare lo scroll.
     QPixmapCache::setCacheLimit(16384);
+
+    // [4.1] Alfabeti che nessun font di sistema copre (runico, copto, cherokee,
+    // etiopico, ...): i font Noto spediti con l'app. Registrati qui entrano nel
+    // ripiego di Qt, quindi il testo li usa da solo per i caratteri che Sail Sans
+    // Pro non ha. Senza, Qt non disegna NULLA (nemmeno i quadratini): un utente
+    // con il nome in rune compariva senza nome e con l'avatar vuoto.
+    {
+        const QDir fontDir(SailfishApp::pathTo(QStringLiteral("fonts")).toLocalFile());
+        const QStringList fontFiles = fontDir.entryList(QStringList() << QStringLiteral("*.ttf"), QDir::Files);
+        int loaded = 0;
+        for (const QString &fontFile : fontFiles) {
+            if (QFontDatabase::addApplicationFont(fontDir.filePath(fontFile)) >= 0) {
+                loaded++;
+            }
+        }
+        const int fixed = registerNotoWritingSystems(fontDir);
+        qDebug() << "[fonts] caricati" << loaded << "di" << fontFiles.size() << "da" << fontDir.path()
+                 << "- sistemi di scrittura dichiarati a mano:" << fixed;
+    }
 
     migrateSettings();
 

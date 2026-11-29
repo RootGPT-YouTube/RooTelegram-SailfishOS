@@ -191,6 +191,10 @@ public:
     void setDisableVideoPreload(bool enable);
 
     Q_INVOKABLE QStringList recentEmojis() const;
+    // 4.1 #6, Editor IA «Always use in this chat»: regola (JSON) per chat, vuota = nessuna.
+    // Solo nell'app, come su Telegram Android: TDLib non ha nulla di simile.
+    Q_INVOKABLE QString aiEditorChatRule(qlonglong chatId) const;
+    Q_INVOKABLE void setAiEditorChatRule(qlonglong chatId, const QString &ruleJson);
     Q_INVOKABLE void addRecentEmoji(const QString &emoji);
 
     bool storyAllowScreenshots() const;
