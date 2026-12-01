@@ -683,8 +683,17 @@ void TDLibWrapper::optimizeStorage()
     // più vecchi e rilascia i relativi FileNode tenuti in RAM (il "trattenuto" del
     // deep-scroll). Re-scaricabili on-demand: tradiamo disco/banda per stabilità RAM.
     requestObject.insert("size", static_cast<qint64>(300) * 1024 * 1024);
-    requestObject.insert("ttl", 0);
-    requestObject.insert("count", 0);
+    // ttl = secondi dall'ultimo accesso oltre i quali un file va comunque buttato.
+    // ⛔ MAI 0: per TDLib (FileGcWorker.cpp) 0 = «tutto ciò che non è dei 60s di
+    // immunità» ⇒ a ogni uscita da una chat spariva OGNI foto/video già visto, e il
+    // visore a schermo intero restava nero sul file cancellato (30/11, 4.1.1).
+    // 15 giorni: lo spazio lo tiene a bada il tetto di `size` (più vecchi per primi).
+    requestObject.insert("ttl", 15 * 24 * 60 * 60);
+    // ⛔ count = NUMERO MASSIMO di file tenuti, non «nessun limite»: 0 ⇒ TDLib li
+    // cancellava TUTTI (FileGcWorker: remove_count = files.size() - 0). -1 = default
+    // TDLib (40000): il tetto vero resta `size`. Scoperto il 01/12 dal collaudo:
+    // col solo ttl corretto le foto sparivano lo stesso.
+    requestObject.insert("count", -1);
     // I file usati negli ultimi 60s sono immuni: non buttiamo ciò che si è appena visto.
     requestObject.insert("immunity_delay", 60);
     // Solo i tipi pesanti che si accumulano scrollando i canali (no sticker/emoji,

@@ -13,10 +13,11 @@
 // getter qui sotto, con FALLBACK a "en" se quella lingua non è presente.
 // Scrivi almeno "it" + "en"; le altre lingue sono opzionali (mostrano "en").
 
-var version = "4.1.1";
+var version = "4.1.2";
 
 var changelogByLang = {
     "it": [
+        "4.1.2: le foto non spariscono più dopo essere usciti da una chat: aprendole a schermo intero non resta più lo schermo nero con la rotellina.",
         "4.1.1: nelle chiamate, un contatto senza foto non mostra più l'avatar della persona chiamata prima.",
         "Traduci la chat: nelle chat in un'altra lingua compare la barra «Traduci in italiano» e i messaggi si leggono già tradotti (con Telegram Premium). Puoi nasconderla e richiamarla dal menu della chat con «Traduci».",
         "Editor IA: il pulsante ✦Ai nel campo di scrittura traduce, riscrive in uno stile (anche i tuoi, che puoi creare) e corregge il testo, come su Telegram per Android. Con «Usa sempre in questa chat» ogni messaggio parte già riscritto.",
@@ -27,6 +28,7 @@ var changelogByLang = {
         "Quando una funzione richiede Telegram Premium, RooTelegram te lo dice invece di non fare nulla."
     ],
     "en": [
+        "4.1.2: photos no longer vanish after leaving a chat: opening them full screen no longer leaves a black screen with a spinner.",
         "4.1.1: in calls, a contact without a photo no longer shows the avatar of the previous caller.",
         "Translate chat: in chats in another language a «Translate to …» bar appears and messages are shown already translated (with Telegram Premium). You can hide it and bring it back from the chat menu with «Translate».",
         "AI Editor: the ✦Ai button in the message field translates, rewrites in a style (including your own, which you can create) and fixes your text, like on Telegram for Android. With «Always use in this chat» every message is sent rewritten.",
