@@ -13,10 +13,11 @@
 // getter qui sotto, con FALLBACK a "en" se quella lingua non è presente.
 // Scrivi almeno "it" + "en"; le altre lingue sono opzionali (mostrano "en").
 
-var version = "4.1.2";
+var version = "4.1.3";
 
 var changelogByLang = {
     "it": [
+        "4.1.3: corretta la traduzione degli articoli per chi non ha Telegram Premium (compariva l'errore «RICH_MESSAGE_UNSUPPORTED»).",
         "4.1.2: le foto non spariscono più dopo essere usciti da una chat: aprendole a schermo intero non resta più lo schermo nero con la rotellina.",
         "4.1.1: nelle chiamate, un contatto senza foto non mostra più l'avatar della persona chiamata prima.",
         "Traduci la chat: nelle chat in un'altra lingua compare la barra «Traduci in italiano» e i messaggi si leggono già tradotti (con Telegram Premium). Puoi nasconderla e richiamarla dal menu della chat con «Traduci».",
@@ -28,6 +29,7 @@ var changelogByLang = {
         "Quando una funzione richiede Telegram Premium, RooTelegram te lo dice invece di non fare nulla."
     ],
     "en": [
+        "4.1.3: fixed article translation for users without Telegram Premium (the error «RICH_MESSAGE_UNSUPPORTED» was shown).",
         "4.1.2: photos no longer vanish after leaving a chat: opening them full screen no longer leaves a black screen with a spinner.",
         "4.1.1: in calls, a contact without a photo no longer shows the avatar of the previous caller.",
         "Translate chat: in chats in another language a «Translate to …» bar appears and messages are shown already translated (with Telegram Premium). You can hide it and bring it back from the chat menu with «Translate».",

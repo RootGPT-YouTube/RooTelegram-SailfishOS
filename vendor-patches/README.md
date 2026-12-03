@@ -67,3 +67,10 @@ provenienza — è qui dentro.
 Sono **576 MB di binari**. Metterli sotto controllo di versione è l'errore già commesso e poi disfatto su
 armv7hl, dove 580 MB di artefatti erano finiti nell'indice e sono stati sganciati con `git rm --cached`.
 La regola resta: **in git ci va come si rigenera, non il rigenerato.**
+
+## La patch di TDLib (4.1.3)
+
+`tdlib-1.8.67-translate-rich-message-by-id.patch` si applica a TDLib `d1085f9ce` (1.8.67) e cambia una
+sola funzione: la traduzione di un articolo manda al server chat e numero del messaggio, come Telegram per
+Android, invece di rispedirne il contenuto. Con il contenuto, un account senza Premium riceveva
+`RICH_MESSAGE_UNSUPPORTED`. Le `libtdjson` della 4.1.3 e successive sono costruite con questa patch.

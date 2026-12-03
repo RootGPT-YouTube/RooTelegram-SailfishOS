@@ -1,0 +1,23 @@
+diff --git a/td/telegram/MessagesManager.cpp b/td/telegram/MessagesManager.cpp
+index 0669e9c1f..6acba67c0 100644
+--- a/td/telegram/MessagesManager.cpp
++++ b/td/telegram/MessagesManager.cpp
+@@ -15187,12 +15187,13 @@ void MessagesManager::translate_message_rich_message(MessageFullId message_full_
+   TranslationManager::InputRichMessage input_rich_message;
+   input_rich_message.message_ = message->clone(td_, dialog_id, MessageContentDupType::Send, true);
+   input_rich_message.skip_bot_commands_ = need_skip_bot_commands(message_full_id.get_dialog_id(), m);
+-  auto has_autotranslation = dialog_id.get_type() == DialogType::Channel &&
+-                             td_->dialog_manager_->have_input_peer(dialog_id, false, AccessRights::Read) &&
+-                             m->message_id.is_server() && m->ephemeral_message == nullptr &&
+-                             td_->chat_manager_->get_channel_autotranslation(dialog_id.get_channel_id());
++  // RooTelegram: as in Telegram Android, let the server translate the message by its identifier; resending the content
++  // fails with RICH_MESSAGE_UNSUPPORTED for users without Telegram Premium
++  auto can_use_message_id = dialog_id.get_type() != DialogType::SecretChat &&
++                            td_->dialog_manager_->have_input_peer(dialog_id, false, AccessRights::Read) &&
++                            m->message_id.is_server() && m->ephemeral_message == nullptr;
+   td_->translation_manager_->translate_rich_message(std::move(input_rich_message),
+-                                                    has_autotranslation ? message_full_id : MessageFullId(),
++                                                    can_use_message_id ? message_full_id : MessageFullId(),
+                                                     to_language_code, tone, std::move(promise));
+ }
+ 

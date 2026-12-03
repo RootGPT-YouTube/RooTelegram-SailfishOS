@@ -25,7 +25,9 @@ NOTES         : Full license text in ./LICENSE
 COMPONENT     : TDLib (Telegram Database Library, libtdjson)
 VERSION       : 1.8.67
 LICENSE       : Boost Software License 1.0
-SOURCE        : https://github.com/tdlib/td
+SOURCE        : https://github.com/tdlib/td  (commit d1085f9ce)
+                Local change: rich messages are translated by message identifier,
+                see vendor-patches/tdlib-1.8.67-translate-rich-message-by-id.patch
 DISTRIBUTION  : prebuilt libtdjson bundled in the RPM (excluded from this repo
                 via .gitignore: /tdlib/)
 
