@@ -68,6 +68,12 @@ public:
     // girare in parallelo (un QProcess per richiesta). Emette gifConversionReady /
     // gifConversionFailed con lo stesso uniqueId.
     Q_INVOKABLE void requestGifConversion(const QString &inputPath, const QString &uniqueId);
+    // Videomessaggio: ritaglia ASINCRONO il video al centro in un quadrato 384x384
+    // (formato dei client ufficiali), massimo 60 s, con l'anteprima JPEG accanto
+    // (videoNoteThumbnailPath). Emette videoNoteReady / videoNoteFailed.
+    // rotation (0/90/180/270, orari) si somma a quella gia' scritta nel file.
+    Q_INVOKABLE void convertVideoNote(const QString &inputPath, int rotation = 0);
+    Q_INVOKABLE QString videoNoteThumbnailPath(const QString &notePath) const { return notePath + QStringLiteral(".jpg"); }
 
 signals:
     void progress(double percent);            // 0..100
@@ -75,6 +81,8 @@ signals:
     void error(const QString &message);
     void gifConversionReady(const QString &uniqueId, const QString &gifPath);
     void gifConversionFailed(const QString &uniqueId);
+    void videoNoteReady(const QString &inputPath, const QString &outputPath);
+    void videoNoteFailed(const QString &inputPath);
 
 private slots:
     void onReadyReadProgress();

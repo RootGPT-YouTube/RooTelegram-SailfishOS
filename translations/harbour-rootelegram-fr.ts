@@ -2160,11 +2160,6 @@ Vous pouvez le retirer de votre liste. Cette suppression est purement locale : e
         <translation>Fichier</translation>
     </message>
     <message>
-        <source>Voice</source>
-        <extracomment>Menu allegati: messaggio vocale</extracomment>
-        <translation>Vocal</translation>
-    </message>
-    <message>
         <source>Location</source>
         <extracomment>Menu allegati: posizione</extracomment>
         <translation>Position</translation>
@@ -2198,6 +2193,20 @@ Vous pouvez le retirer de votre liste. Cette suppression est purement locale : e
         <source>Custom emoji</source>
         <extracomment>Menu allegati: emoji personalizzate (Premium)</extracomment>
         <translation>Emoji Premium</translation>
+    </message>
+    <message>
+        <source>No camera available.</source>
+        <extracomment>Videomessaggio: il telefono non ha fotocamere utilizzabili</extracomment>
+        <translation>Aucune caméra disponible.</translation>
+    </message>
+    <message>
+        <source>Front camera</source>
+        <extracomment>Scelta della fotocamera per un videomessaggio</extracomment>
+        <translation>Caméra avant</translation>
+    </message>
+    <message>
+        <source>Rear camera</source>
+        <translation>Caméra arrière</translation>
     </message>
 </context>
 <context>
@@ -3167,10 +3176,6 @@ Vous pouvez le retirer de votre liste. Cette suppression est purement locale : e
         <translation>Plus d&apos;options...</translation>
     </message>
     <message>
-        <source>Message deleted</source>
-        <translation>Message supprimé</translation>
-    </message>
-    <message>
         <source>Copy Message</source>
         <translation>Copier le message</translation>
     </message>
@@ -3221,13 +3226,6 @@ Vous pouvez le retirer de votre liste. Cette suppression est purement locale : e
     <message>
         <source>Pin Message</source>
         <translation>Épingler le message</translation>
-    </message>
-    <message numerus="yes">
-        <source>%Ln messages of album deleted</source>
-        <translation>
-            <numerusform>%Ln message de l&apos;album supprimé</numerusform>
-            <numerusform>%Ln messages de l&apos;album supprimés</numerusform>
-        </translation>
     </message>
     <message>
         <source>Delete album</source>
@@ -3350,6 +3348,19 @@ Vous pouvez le retirer de votre liste. Cette suppression est purement locale : e
             <numerusform>%Ln vote au total</numerusform>
             <numerusform>%Ln votes au total</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>MessageRecorder</name>
+    <message>
+        <source>Hold to record, release to send</source>
+        <extracomment>Un tocco troppo breve sul microfono del composer</extracomment>
+        <translation>Maintenez pour enregistrer, relâchez pour envoyer</translation>
+    </message>
+    <message>
+        <source>Slide to cancel</source>
+        <extracomment>Registrazione di un vocale: trascinare il dito a sinistra per annullare</extracomment>
+        <translation>Glissez pour annuler</translation>
     </message>
 </context>
 <context>
@@ -6104,6 +6115,19 @@ Vous pouvez le retirer de votre liste. Cette suppression est purement locale : e
     </message>
 </context>
 <context>
+    <name>VideoNoteOverlay</name>
+    <message>
+        <source>The video message couldn&apos;t be prepared.</source>
+        <extracomment>Videomessaggio registrato ma non convertito</extracomment>
+        <translation>Impossible de préparer le message vidéo.</translation>
+    </message>
+    <message>
+        <source>The camera couldn&apos;t start recording.</source>
+        <extracomment>La fotocamera non e&apos; partita in tempo</extracomment>
+        <translation>La caméra n&apos;a pas pu démarrer l&apos;enregistrement.</translation>
+    </message>
+</context>
+<context>
     <name>VideoPage</name>
     <message>
         <source>Download of %1 successful.</source>
@@ -6139,45 +6163,6 @@ Vous pouvez le retirer de votre liste. Cette suppression est purement locale : e
     <message>
         <source>Could not start the video converter.</source>
         <translation>Impossible de démarrer le convertisseur vidéo.</translation>
-    </message>
-</context>
-<context>
-    <name>VoiceNoteOverlay</name>
-    <message>
-        <source>Record a Voice Note</source>
-        <translation>Enregistrer une note vocale</translation>
-    </message>
-    <message>
-        <source>Press the button to start recording</source>
-        <translation>Appuyez sur le bouton pour démarrer l&apos;enregistrement</translation>
-    </message>
-    <message>
-        <source>Unavailable</source>
-        <translation>Indisponible</translation>
-    </message>
-    <message>
-        <source>Starting</source>
-        <translation>Démarrage</translation>
-    </message>
-    <message>
-        <source>Recording</source>
-        <translation>Enregistrement</translation>
-    </message>
-    <message>
-        <source>Stopping</source>
-        <translation>Arrêt</translation>
-    </message>
-    <message>
-        <source>Use recording</source>
-        <translation>Utiliser l&apos;enregistrement</translation>
-    </message>
-    <message>
-        <source>Voice Note (%1)</source>
-        <translation>Note vocale (%1)</translation>
-    </message>
-    <message>
-        <source>Ready</source>
-        <translation>Prêt</translation>
     </message>
 </context>
 <context>

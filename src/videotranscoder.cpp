@@ -246,6 +246,66 @@ void VideoTranscoder::requestGifConversion(const QString &inputPath, const QStri
     p->start(FFMPEG_BIN, args);
 }
 
+void VideoTranscoder::convertVideoNote(const QString &inputPath, int rotation)
+{
+    const QFileInfo input(inputPath);
+    if (!available() || !input.exists() || input.size() == 0) {
+        qWarning() << "[VIDEONOTE] niente da convertire:" << inputPath << input.size();
+        emit videoNoteFailed(inputPath);
+        return;
+    }
+    const QString out = input.absolutePath() + QStringLiteral("/VN_")
+            + QString::number(QDateTime::currentMSecsSinceEpoch()) + QStringLiteral(".mp4");
+    QString square;
+    for (int degrees = ((rotation % 360) + 360) % 360; degrees >= 90; degrees -= 90) {
+        square += QStringLiteral("transpose=1,");
+    }
+    square += QStringLiteral("crop='min(iw,ih)':'min(iw,ih)',scale=384:384,setsar=1");
+    // ffmpeg raddrizza da solo secondo il tag di rotazione. Due uscite in un passaggio:
+    // il video e il primo fotogramma per l'anteprima.
+    QStringList args;
+    args << QStringLiteral("-y") << QStringLiteral("-hide_banner")
+         << QStringLiteral("-nostdin") << QStringLiteral("-nostats")
+         << QStringLiteral("-i") << inputPath
+         << QStringLiteral("-t") << QStringLiteral("60")
+         << QStringLiteral("-vf") << square + QStringLiteral(",format=yuv420p")
+         << QStringLiteral("-c:v") << QStringLiteral("libx264")
+         << QStringLiteral("-preset") << QStringLiteral("veryfast")
+         << QStringLiteral("-crf") << QStringLiteral("25")
+         << QStringLiteral("-maxrate") << QStringLiteral("1000k")
+         << QStringLiteral("-bufsize") << QStringLiteral("2000k")
+         << QStringLiteral("-c:a") << QStringLiteral("aac")
+         << QStringLiteral("-ac") << QStringLiteral("1")
+         << QStringLiteral("-b:a") << QStringLiteral("64k")
+         << QStringLiteral("-movflags") << QStringLiteral("+faststart")
+         << out
+         << QStringLiteral("-frames:v") << QStringLiteral("1") << QStringLiteral("-an")
+         << QStringLiteral("-vf") << square
+         << QStringLiteral("-q:v") << QStringLiteral("3")
+         << QStringLiteral("-f") << QStringLiteral("image2") << videoNoteThumbnailPath(out);
+
+    QProcess *p = new QProcess(this);
+    connect(p, static_cast<void (QProcess::*)(int, QProcess::ExitStatus)>(&QProcess::finished),
+            this, [this, p, inputPath, out](int exitCode, QProcess::ExitStatus status) {
+        if (status == QProcess::NormalExit && exitCode == 0 && QFileInfo(out).size() > 0) {
+            emit videoNoteReady(inputPath, out);
+        } else {
+            qWarning() << "[VIDEONOTE] ffmpeg" << exitCode << p->readAllStandardError().right(400);
+            QFile::remove(out);
+            QFile::remove(videoNoteThumbnailPath(out));
+            emit videoNoteFailed(inputPath);
+        }
+        p->deleteLater();
+    });
+    connect(p, &QProcess::errorOccurred, this, [this, p, inputPath](QProcess::ProcessError err) {
+        if (err == QProcess::FailedToStart) { // negli altri casi arriva anche finished()
+            emit videoNoteFailed(inputPath);
+            p->deleteLater();
+        }
+    });
+    p->start(FFMPEG_BIN, args);
+}
+
 void VideoTranscoder::cropToVerticalStory(const QString &inputPath, double durationSec,
                                           int userRotation, bool doCrop)
 {

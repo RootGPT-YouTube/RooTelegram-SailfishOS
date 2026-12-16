@@ -2160,11 +2160,6 @@ You can remove it from your list. This removal is local only: it does not delete
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Voice</source>
-        <extracomment>Menu allegati: messaggio vocale</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Location</source>
         <extracomment>Menu allegati: posizione</extracomment>
         <translation type="unfinished"></translation>
@@ -2197,6 +2192,20 @@ You can remove it from your list. This removal is local only: it does not delete
     <message>
         <source>Custom emoji</source>
         <extracomment>Menu allegati: emoji personalizzate (Premium)</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No camera available.</source>
+        <extracomment>Videomessaggio: il telefono non ha fotocamere utilizzabili</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Front camera</source>
+        <extracomment>Scelta della fotocamera per un videomessaggio</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rear camera</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3169,10 +3178,6 @@ messages</numerusform>
         <translation>More Options...</translation>
     </message>
     <message>
-        <source>Message deleted</source>
-        <translation>Message deleted</translation>
-    </message>
-    <message>
         <source>Copy Message</source>
         <translation>Copy Message</translation>
     </message>
@@ -3223,13 +3228,6 @@ messages</numerusform>
     <message>
         <source>Pin Message</source>
         <translation type="unfinished">Pin Message</translation>
-    </message>
-    <message numerus="yes">
-        <source>%Ln messages of album deleted</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-        </translation>
     </message>
     <message>
         <source>Delete album</source>
@@ -3352,6 +3350,19 @@ messages</numerusform>
             <numerusform>%Ln vote total</numerusform>
             <numerusform>%Ln votes total</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>MessageRecorder</name>
+    <message>
+        <source>Hold to record, release to send</source>
+        <extracomment>Un tocco troppo breve sul microfono del composer</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slide to cancel</source>
+        <extracomment>Registrazione di un vocale: trascinare il dito a sinistra per annullare</extracomment>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -6106,6 +6117,19 @@ messages</numerusform>
     </message>
 </context>
 <context>
+    <name>VideoNoteOverlay</name>
+    <message>
+        <source>The video message couldn&apos;t be prepared.</source>
+        <extracomment>Videomessaggio registrato ma non convertito</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The camera couldn&apos;t start recording.</source>
+        <extracomment>La fotocamera non e&apos; partita in tempo</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>VideoPage</name>
     <message>
         <source>Download of %1 successful.</source>
@@ -6141,45 +6165,6 @@ messages</numerusform>
     <message>
         <source>Could not start the video converter.</source>
         <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>VoiceNoteOverlay</name>
-    <message>
-        <source>Record a Voice Note</source>
-        <translation>Record a Voice Note</translation>
-    </message>
-    <message>
-        <source>Press the button to start recording</source>
-        <translation>Press the button to start recording</translation>
-    </message>
-    <message>
-        <source>Unavailable</source>
-        <translation>Unavailable</translation>
-    </message>
-    <message>
-        <source>Starting</source>
-        <translation>Starting</translation>
-    </message>
-    <message>
-        <source>Recording</source>
-        <translation>Recording</translation>
-    </message>
-    <message>
-        <source>Stopping</source>
-        <translation>Stopping</translation>
-    </message>
-    <message>
-        <source>Use recording</source>
-        <translation>Use recording</translation>
-    </message>
-    <message>
-        <source>Voice Note (%1)</source>
-        <translation>Voice Note (%1)</translation>
-    </message>
-    <message>
-        <source>Ready</source>
-        <translation>Ready</translation>
     </message>
 </context>
 <context>

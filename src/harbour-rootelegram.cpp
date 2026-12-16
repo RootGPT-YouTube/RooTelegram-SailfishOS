@@ -73,6 +73,7 @@
 #include "textfiltermodel.h"
 #include "qrimageprovider.h"
 #include "boolfiltermodel.h"
+#include "longpressarea.h"
 #include "tgsplugin.h"
 #include "composerformatter.h"
 #include "rootelegramutils.h"
@@ -323,6 +324,7 @@ int main(int argc, char *argv[])
     qmlRegisterType<NamedAction>(uri, 1, 0, "NamedAction");
     qmlRegisterType<TextFilterModel>(uri, 1, 0, "TextFilterModel");
     qmlRegisterType<BoolFilterModel>(uri, 1, 0, "BoolFilterModel");
+    qmlRegisterType<LongPressArea>(uri, 1, 0, "LongPressArea");
     qmlRegisterType<ChatPermissionFilterModel>(uri, 1, 0, "ChatPermissionFilterModel");
     qmlRegisterSingletonType<DebugLogJS>(uri, 1, 0, "DebugLog", DebugLogJS::createSingleton);
     qmlRegisterUncreatableType<AppSettings>(uri, 1, 0, "AppSettings", QString());

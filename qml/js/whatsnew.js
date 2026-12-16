@@ -13,32 +13,28 @@
 // getter qui sotto, con FALLBACK a "en" se quella lingua non è presente.
 // Scrivi almeno "it" + "en"; le altre lingue sono opzionali (mostrano "en").
 
-var version = "4.1.3";
+var version = "4.2";
 
 var changelogByLang = {
     "it": [
-        "4.1.3: corretta la traduzione degli articoli per chi non ha Telegram Premium (compariva l'errore «RICH_MESSAGE_UNSUPPORTED»).",
-        "4.1.2: le foto non spariscono più dopo essere usciti da una chat: aprendole a schermo intero non resta più lo schermo nero con la rotellina.",
-        "4.1.1: nelle chiamate, un contatto senza foto non mostra più l'avatar della persona chiamata prima.",
-        "Traduci la chat: nelle chat in un'altra lingua compare la barra «Traduci in italiano» e i messaggi si leggono già tradotti (con Telegram Premium). Puoi nasconderla e richiamarla dal menu della chat con «Traduci».",
-        "Editor IA: il pulsante ✦Ai nel campo di scrittura traduce, riscrive in uno stile (anche i tuoi, che puoi creare) e corregge il testo, come su Telegram per Android. Con «Usa sempre in questa chat» ogni messaggio parte già riscritto.",
-        "Anche gli articoli ora si possono tradurre, con titoli e link al loro posto.",
-        "Nuovo menu degli allegati: tutte le voci a colpo d'occhio, senza scorrere. E c'è la fotocamera: scatta una foto e inviala subito (per i selfie anche «Specchia»).",
-        "I pulsanti di formattazione si leggono bene anche sopra gli sfondi con foto.",
-        "Nomi scritti in alfabeti rari (rune, copto, cherokee, etiope…) ora visibili.",
-        "Quando una funzione richiede Telegram Premium, RooTelegram te lo dice invece di non fare nulla."
+        "Videomessaggi: con la casella di testo vuota, al posto della freccia c'è il microfono; un tocco lo cambia in videocamera. Tienila premuta, scegli la fotocamera e il video parte: poi puoi rivederlo, inviarlo o buttarlo. Se esce storto, il tasto di rotazione lo raddrizza e ricorda la scelta.",
+        "Vocali più rapidi: tieni premuto il microfono per registrare e rilascia per inviare. Scorri a sinistra per annullare, verso l'alto per togliere il dito e continuare. La voce «Vocale» non è più tra gli allegati.",
+        "Reazioni con un tocco: toccando un messaggio ricevuto compare un fumetto di emoji accanto al dito. La freccia le mostra tutte e, con Telegram Premium, anche i tuoi pacchetti di emoji.",
+        "Le reazioni con emoji premium ora si vedono sotto i messaggi.",
+        "Il menu di un messaggio si apre tenendo premuto ovunque: su GIF, video, foto e anche nello spazio accanto ai messaggi brevi.",
+        "I video partono e vanno in pausa con un tocco sull'anteprima.",
+        "Corretto: «Elimina per tutti» ed «Elimina solo per me» non cancellavano il messaggio.",
+        "Per programmare un messaggio scrivilo e poi tieni premuta la freccia di invio."
     ],
     "en": [
-        "4.1.3: fixed article translation for users without Telegram Premium (the error «RICH_MESSAGE_UNSUPPORTED» was shown).",
-        "4.1.2: photos no longer vanish after leaving a chat: opening them full screen no longer leaves a black screen with a spinner.",
-        "4.1.1: in calls, a contact without a photo no longer shows the avatar of the previous caller.",
-        "Translate chat: in chats in another language a «Translate to …» bar appears and messages are shown already translated (with Telegram Premium). You can hide it and bring it back from the chat menu with «Translate».",
-        "AI Editor: the ✦Ai button in the message field translates, rewrites in a style (including your own, which you can create) and fixes your text, like on Telegram for Android. With «Always use in this chat» every message is sent rewritten.",
-        "Articles can now be translated too, with headings and links in place.",
-        "New attachment menu: every option at a glance, no scrolling. And there is a camera: take a photo and send it right away (selfies can also be mirrored).",
-        "Formatting buttons are now readable on top of photo backgrounds too.",
-        "Names written in rare alphabets (runes, Coptic, Cherokee, Ethiopic…) are now visible.",
-        "When a feature needs Telegram Premium, RooTelegram now tells you instead of doing nothing."
+        "Video messages: when the text field is empty, the arrow becomes a microphone; a tap turns it into a camera. Hold it, choose the camera and recording starts: then you can watch it, send it or discard it. If it comes out sideways, the rotate button fixes it and remembers your choice.",
+        "Quicker voice messages: hold the microphone to record and release to send. Slide left to cancel, slide up to lift your finger and keep recording. «Voice» is no longer among the attachments.",
+        "Reactions with one tap: tapping a message you received shows an emoji bubble next to your finger. The arrow shows them all and, with Telegram Premium, your own emoji packs too.",
+        "Reactions with premium emoji are now visible below messages.",
+        "The message menu opens by holding anywhere: on GIFs, videos, photos and even in the space next to short messages.",
+        "Videos play and pause with a tap on the preview.",
+        "Fixed: «Delete for everyone» and «Delete for me» did not delete the message.",
+        "To schedule a message, write it and then hold the send arrow."
     ]
 };
 

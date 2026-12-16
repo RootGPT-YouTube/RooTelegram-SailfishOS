@@ -416,6 +416,9 @@ ApplicationWindow
         parent: pageStack.currentPage
     }
 
+    // Composer vuoto: microfono (false) o videocamera (true). Vale per tutte le chat.
+    property bool recordVideoMode: false
+
     // 4.1 #8: avviso unico per le funzioni riservate a Telegram Premium.
     readonly property bool isPremium: !!(tdLibWrapper.userInformation && tdLibWrapper.userInformation.is_premium)
     property double premiumNoticeShownAt: 0

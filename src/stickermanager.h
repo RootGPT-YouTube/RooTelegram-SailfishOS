@@ -52,6 +52,11 @@ public:
     // (sincronizzato con le altre app), cambiato con reorderInstalledStickerSets.
     Q_INVOKABLE void setCustomEmojiSetOrder(const QStringList &orderedIds);
     Q_INVOKABLE void sortCustomEmojiSetsByTitle();
+    // Per il fumetto delle reazioni: passare a QML tutti i set con i loro sticker blocca
+    // la chat per 1-2 s. Qui solo { id, title, count } nell'ordine di Telegram, e poi
+    // gli sticker { id, thumbnail } di una riga alla volta.
+    Q_INVOKABLE QVariantList getCustomEmojiSetSummaries() const;
+    Q_INVOKABLE QVariantList getCustomEmojiRow(const QString &stickerSetId, int from, int count) const;
 
 signals:
     void stickerSetsReceived();

@@ -73,6 +73,41 @@ QVariantList StickerManager::getInstalledCustomEmojiSets()
     return this->installedCustomEmojiSets;
 }
 
+QVariantList StickerManager::getCustomEmojiSetSummaries() const
+{
+    QVariantList summaries;
+    for (int i = 0; i < this->installedCustomEmojiSets.size(); i++) {
+        const QVariantMap stickerSet = this->installedCustomEmojiSets.at(i).toMap();
+        const int count = stickerSet.value("stickers").toList().size();
+        if (count > 0) { // 0 = dettagli non ancora arrivati
+            QVariantMap summary;
+            summary.insert("id", stickerSet.value("id").toString());
+            summary.insert("title", stickerSet.value("title"));
+            summary.insert("count", count);
+            summaries.append(summary);
+        }
+    }
+    return summaries;
+}
+
+QVariantList StickerManager::getCustomEmojiRow(const QString &stickerSetId, int from, int count) const
+{
+    QVariantList row;
+    const QVariantList stickers = this->customEmojiStickerSets.value(stickerSetId).toMap().value("stickers").toList();
+    for (int i = qMax(0, from); i < stickers.size() && i < from + count; i++) {
+        const QVariantMap sticker = stickers.at(i).toMap();
+        QString customEmojiId = sticker.value("full_type").toMap().value("custom_emoji_id").toString();
+        if (customEmojiId.isEmpty()) {
+            customEmojiId = sticker.value("custom_emoji_id").toString();
+        }
+        QVariantMap item;
+        item.insert("id", customEmojiId);
+        item.insert("thumbnail", sticker.value("thumbnail"));
+        row.append(item);
+    }
+    return row;
+}
+
 QVariantMap StickerManager::getStickerSet(const QString &stickerSetId)
 {
     if (this->stickerSets.contains(stickerSetId)) {

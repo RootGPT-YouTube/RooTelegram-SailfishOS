@@ -52,6 +52,11 @@ public:
     // 4.1 #5: dove la fotocamera dell'app salva lo scatto da inviare (cache dell'app,
     // mai la home). Toglie gli scatti di sessioni precedenti.
     Q_INVOKABLE QString newCameraCapturePath();
+    // Lo stesso per i videomessaggi (VID_*.mp4; quelli gia' ritagliati sono VN_*.mp4).
+    Q_INVOKABLE QString newVideoCapturePath();
+    // Elimina una registrazione scartata, dopo un attimo: il registratore puo' stare
+    // ancora chiudendo il file. Solo dentro le cartelle di lavoro dell'app.
+    Q_INVOKABLE void discardRecordingLater(const QString &path);
     // Selfie «come allo specchio»: rovescia orizzontalmente lo scatto, letto gia'
     // raddrizzato (EXIF applicato), e lo riscrive al suo posto. false se non riesce.
     Q_INVOKABLE bool mirrorCameraCapture(const QString &path);
@@ -86,6 +91,7 @@ private slots:
     void handleReverseGeocodeFinished();
 
 private:
+    QString newCapturePath(const QString &prefix, const QString &suffix);
     QAudioRecorder audioRecorder;
     VoiceNoteRecordingState voiceNoteRecordingState;
 

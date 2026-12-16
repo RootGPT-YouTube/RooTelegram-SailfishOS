@@ -2160,11 +2160,6 @@ Du kannst sie aus deiner Liste entfernen. Diese Entfernung ist nur lokal: Sie l�
         <translation>Datei</translation>
     </message>
     <message>
-        <source>Voice</source>
-        <extracomment>Menu allegati: messaggio vocale</extracomment>
-        <translation>Sprache</translation>
-    </message>
-    <message>
         <source>Location</source>
         <extracomment>Menu allegati: posizione</extracomment>
         <translation>Standort</translation>
@@ -2198,6 +2193,20 @@ Du kannst sie aus deiner Liste entfernen. Diese Entfernung ist nur lokal: Sie l�
         <source>Custom emoji</source>
         <extracomment>Menu allegati: emoji personalizzate (Premium)</extracomment>
         <translation>Premium-Emoji</translation>
+    </message>
+    <message>
+        <source>No camera available.</source>
+        <extracomment>Videomessaggio: il telefono non ha fotocamere utilizzabili</extracomment>
+        <translation>Keine Kamera verfügbar.</translation>
+    </message>
+    <message>
+        <source>Front camera</source>
+        <extracomment>Scelta della fotocamera per un videomessaggio</extracomment>
+        <translation>Frontkamera</translation>
+    </message>
+    <message>
+        <source>Rear camera</source>
+        <translation>Rückkamera</translation>
     </message>
 </context>
 <context>
@@ -3169,10 +3178,6 @@ Nachrichten</numerusform>
         <translation>Weitere Optionen…</translation>
     </message>
     <message>
-        <source>Message deleted</source>
-        <translation>Nachricht gelöscht</translation>
-    </message>
-    <message>
         <source>Copy Message</source>
         <translation>Nachricht in Zwischenablage kopieren</translation>
     </message>
@@ -3223,13 +3228,6 @@ Nachrichten</numerusform>
     <message>
         <source>Pin Message</source>
         <translation>Nachricht anheften</translation>
-    </message>
-    <message numerus="yes">
-        <source>%Ln messages of album deleted</source>
-        <translation>
-            <numerusform>%Ln Nachricht des Albums gelöscht</numerusform>
-            <numerusform>%Ln Nachrichten des Albums gelöscht</numerusform>
-        </translation>
     </message>
     <message>
         <source>Delete album</source>
@@ -3352,6 +3350,19 @@ Nachrichten</numerusform>
             <numerusform>%Ln Stimme insgesamt</numerusform>
             <numerusform>%Ln Stimmen insgesamt</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>MessageRecorder</name>
+    <message>
+        <source>Hold to record, release to send</source>
+        <extracomment>Un tocco troppo breve sul microfono del composer</extracomment>
+        <translation>Zum Aufnehmen halten, zum Senden loslassen</translation>
+    </message>
+    <message>
+        <source>Slide to cancel</source>
+        <extracomment>Registrazione di un vocale: trascinare il dito a sinistra per annullare</extracomment>
+        <translation>Zum Abbrechen wischen</translation>
     </message>
 </context>
 <context>
@@ -6106,6 +6117,19 @@ Nachrichten</numerusform>
     </message>
 </context>
 <context>
+    <name>VideoNoteOverlay</name>
+    <message>
+        <source>The video message couldn&apos;t be prepared.</source>
+        <extracomment>Videomessaggio registrato ma non convertito</extracomment>
+        <translation>Die Videonachricht konnte nicht vorbereitet werden.</translation>
+    </message>
+    <message>
+        <source>The camera couldn&apos;t start recording.</source>
+        <extracomment>La fotocamera non e&apos; partita in tempo</extracomment>
+        <translation>Die Kamera konnte die Aufnahme nicht starten.</translation>
+    </message>
+</context>
+<context>
     <name>VideoPage</name>
     <message>
         <source>Download of %1 successful.</source>
@@ -6141,45 +6165,6 @@ Nachrichten</numerusform>
     <message>
         <source>Could not start the video converter.</source>
         <translation>Video-Konverter konnte nicht gestartet werden.</translation>
-    </message>
-</context>
-<context>
-    <name>VoiceNoteOverlay</name>
-    <message>
-        <source>Record a Voice Note</source>
-        <translation>Sprachnachricht aufnehmen</translation>
-    </message>
-    <message>
-        <source>Press the button to start recording</source>
-        <translation>Drücke den Knopf, um die Aufnahme zu starten</translation>
-    </message>
-    <message>
-        <source>Unavailable</source>
-        <translation>Nicht verfügbar</translation>
-    </message>
-    <message>
-        <source>Starting</source>
-        <translation>Startet</translation>
-    </message>
-    <message>
-        <source>Recording</source>
-        <translation>Aufnahme</translation>
-    </message>
-    <message>
-        <source>Stopping</source>
-        <translation>Stoppt</translation>
-    </message>
-    <message>
-        <source>Use recording</source>
-        <translation>Aufnahme verwenden</translation>
-    </message>
-    <message>
-        <source>Voice Note (%1)</source>
-        <translation>Sprachnachricht (%1)</translation>
-    </message>
-    <message>
-        <source>Ready</source>
-        <translation>Bereit</translation>
     </message>
 </context>
 <context>

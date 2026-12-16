@@ -2174,11 +2174,6 @@ Możesz usunąć ją ze swojej listy. To usunięcie jest tylko lokalne: nie usuw
         <translation>Plik</translation>
     </message>
     <message>
-        <source>Voice</source>
-        <extracomment>Menu allegati: messaggio vocale</extracomment>
-        <translation>Głosowa</translation>
-    </message>
-    <message>
         <source>Location</source>
         <extracomment>Menu allegati: posizione</extracomment>
         <translation>Lokalizacja</translation>
@@ -2212,6 +2207,20 @@ Możesz usunąć ją ze swojej listy. To usunięcie jest tylko lokalne: nie usuw
         <source>Custom emoji</source>
         <extracomment>Menu allegati: emoji personalizzate (Premium)</extracomment>
         <translation>Emoji Premium</translation>
+    </message>
+    <message>
+        <source>No camera available.</source>
+        <extracomment>Videomessaggio: il telefono non ha fotocamere utilizzabili</extracomment>
+        <translation>Brak dostępnego aparatu.</translation>
+    </message>
+    <message>
+        <source>Front camera</source>
+        <extracomment>Scelta della fotocamera per un videomessaggio</extracomment>
+        <translation>Przedni aparat</translation>
+    </message>
+    <message>
+        <source>Rear camera</source>
+        <translation>Tylny aparat</translation>
     </message>
 </context>
 <context>
@@ -3184,10 +3193,6 @@ Możesz usunąć ją ze swojej listy. To usunięcie jest tylko lokalne: nie usuw
         <translation>Więcej opcji...</translation>
     </message>
     <message>
-        <source>Message deleted</source>
-        <translation>Usunięto wiadomość</translation>
-    </message>
-    <message>
         <source>Copy Message</source>
         <translation>Kopiuj wiadomość</translation>
     </message>
@@ -3238,14 +3243,6 @@ Możesz usunąć ją ze swojej listy. To usunięcie jest tylko lokalne: nie usuw
     <message>
         <source>Pin Message</source>
         <translation>Przypnij wiadomość</translation>
-    </message>
-    <message numerus="yes">
-        <source>%Ln messages of album deleted</source>
-        <translation>
-            <numerusform>Usunięto %Ln wiadomość albumu</numerusform>
-            <numerusform>Usunięto %Ln wiadomości albumu</numerusform>
-            <numerusform>Usunięto %Ln wiadomości albumu</numerusform>
-        </translation>
     </message>
     <message>
         <source>Delete album</source>
@@ -3373,6 +3370,19 @@ Możesz usunąć ją ze swojej listy. To usunięcie jest tylko lokalne: nie usuw
             <numerusform>%Ln głosy łącznie</numerusform>
             <numerusform>%Ln głosów łącznie</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>MessageRecorder</name>
+    <message>
+        <source>Hold to record, release to send</source>
+        <extracomment>Un tocco troppo breve sul microfono del composer</extracomment>
+        <translation>Przytrzymaj, aby nagrać, puść, aby wysłać</translation>
+    </message>
+    <message>
+        <source>Slide to cancel</source>
+        <extracomment>Registrazione di un vocale: trascinare il dito a sinistra per annullare</extracomment>
+        <translation>Przesuń, aby anulować</translation>
     </message>
 </context>
 <context>
@@ -6150,6 +6160,19 @@ Możesz usunąć ją ze swojej listy. To usunięcie jest tylko lokalne: nie usuw
     </message>
 </context>
 <context>
+    <name>VideoNoteOverlay</name>
+    <message>
+        <source>The video message couldn&apos;t be prepared.</source>
+        <extracomment>Videomessaggio registrato ma non convertito</extracomment>
+        <translation>Nie udało się przygotować wiadomości wideo.</translation>
+    </message>
+    <message>
+        <source>The camera couldn&apos;t start recording.</source>
+        <extracomment>La fotocamera non e&apos; partita in tempo</extracomment>
+        <translation>Aparat nie mógł rozpocząć nagrywania.</translation>
+    </message>
+</context>
+<context>
     <name>VideoPage</name>
     <message>
         <source>Download of %1 successful.</source>
@@ -6185,45 +6208,6 @@ Możesz usunąć ją ze swojej listy. To usunięcie jest tylko lokalne: nie usuw
     <message>
         <source>Could not start the video converter.</source>
         <translation>Nie udało się uruchomić konwertera filmów.</translation>
-    </message>
-</context>
-<context>
-    <name>VoiceNoteOverlay</name>
-    <message>
-        <source>Record a Voice Note</source>
-        <translation>Nagraj notatkę głosową</translation>
-    </message>
-    <message>
-        <source>Press the button to start recording</source>
-        <translation>Naciśnij przycisk, aby rozpocząć nagrywanie</translation>
-    </message>
-    <message>
-        <source>Unavailable</source>
-        <translation>Niedostępny</translation>
-    </message>
-    <message>
-        <source>Starting</source>
-        <translation>Uruchamianie</translation>
-    </message>
-    <message>
-        <source>Recording</source>
-        <translation>Nagrywanie</translation>
-    </message>
-    <message>
-        <source>Stopping</source>
-        <translation>Zatrzymywanie</translation>
-    </message>
-    <message>
-        <source>Use recording</source>
-        <translation>Użyj nagrania</translation>
-    </message>
-    <message>
-        <source>Voice Note (%1)</source>
-        <translation>Notatka głosowa (%1)</translation>
-    </message>
-    <message>
-        <source>Ready</source>
-        <translation>Gotowe</translation>
     </message>
 </context>
 <context>

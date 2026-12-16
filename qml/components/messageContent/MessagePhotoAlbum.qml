@@ -190,9 +190,6 @@ MessageContentBase {
                     }
                     openDetail(index);
                 }
-                onPressAndHold: {
-                    page.toggleMessageSelection(albumMessages[index]);
-                }
 
                 Loader {
                     anchors.fill: parent

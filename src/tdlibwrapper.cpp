@@ -1852,15 +1852,41 @@ void TDLibWrapper::sendAnimationMessage(qlonglong chatId, const QString &filePat
     this->sendRequest(requestObject);
 }
 
-void TDLibWrapper::sendVoiceNoteMessage(qlonglong chatId, const QString &filePath, const QString &message, qlonglong replyToMessageId)
+void TDLibWrapper::sendVoiceNoteMessage(qlonglong chatId, const QString &filePath, const QString &message, qlonglong replyToMessageId, int duration)
 {
     LOG("Sending voice note message" << chatId << filePath << message << replyToMessageId);
     QVariantMap requestObject(newSendMessageRequest(chatId, replyToMessageId));
     QVariantMap inputMessageContent;
     inputMessageContent.insert(_TYPE, "inputMessageVoiceNote");
     inputMessageContent.insert("caption", formattedTextFromMessage(message));
-    inputMessageContent.insert("voice_note", inputMedia("inputVoiceNote", "voice_note", inputFileLocal(filePath)));
+    QVariantMap inputVoiceNote(inputMedia("inputVoiceNote", "voice_note", inputFileLocal(filePath)));
+    if (duration > 0) {
+        inputVoiceNote.insert("duration", duration);
+    }
+    inputMessageContent.insert("voice_note", inputVoiceNote);
 
+    requestObject.insert("input_message_content", inputMessageContent);
+    this->sendRequest(requestObject);
+}
+
+void TDLibWrapper::sendVideoNoteMessage(qlonglong chatId, const QString &filePath, qlonglong replyToMessageId, int duration, int length, const QString &thumbnailPath)
+{
+    LOG("Sending video note message" << chatId << filePath << replyToMessageId << duration << length);
+    QVariantMap requestObject(newSendMessageRequest(chatId, replyToMessageId));
+    QVariantMap inputVideoNote(inputMedia("inputVideoNote", "video_note", inputFileLocal(filePath)));
+    inputVideoNote.insert("duration", duration);
+    inputVideoNote.insert("length", length);
+    if (QFileInfo::exists(thumbnailPath)) {
+        QVariantMap thumbnail;
+        thumbnail.insert(_TYPE, "inputThumbnail");
+        thumbnail.insert("thumbnail", inputFileLocal(thumbnailPath));
+        thumbnail.insert("width", length);
+        thumbnail.insert("height", length);
+        inputVideoNote.insert("thumbnail", thumbnail);
+    }
+    QVariantMap inputMessageContent;
+    inputMessageContent.insert(_TYPE, "inputMessageVideoNote");
+    inputMessageContent.insert("video_note", inputVideoNote);
     requestObject.insert("input_message_content", inputMessageContent);
     this->sendRequest(requestObject);
 }
@@ -3538,6 +3564,23 @@ void TDLibWrapper::removeMessageReaction(qlonglong chatId, qlonglong messageId, 
         requestObject.insert("reaction", reaction);
         requestObject.insert(_TYPE, "setMessageReaction");
         LOG("Toggle message reaction" << chatId << messageId << reaction);
+    }
+    this->sendRequest(requestObject);
+}
+
+void TDLibWrapper::setCustomEmojiReaction(qlonglong chatId, qlonglong messageId, const QString &customEmojiId, bool add)
+{
+    LOG("Custom emoji reaction" << chatId << messageId << customEmojiId << add);
+    QVariantMap reactionType;
+    reactionType.insert(_TYPE, "reactionTypeCustomEmoji");
+    reactionType.insert("custom_emoji_id", customEmojiId);
+    QVariantMap requestObject;
+    requestObject.insert(_TYPE, add ? "addMessageReaction" : "removeMessageReaction");
+    requestObject.insert(CHAT_ID, chatId);
+    requestObject.insert(MESSAGE_ID, messageId);
+    requestObject.insert(REACTION_TYPE, reactionType);
+    if (add) {
+        requestObject.insert("is_big", false);
     }
     this->sendRequest(requestObject);
 }

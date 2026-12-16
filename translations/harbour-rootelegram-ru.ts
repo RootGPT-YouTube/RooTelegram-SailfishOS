@@ -2174,11 +2174,6 @@ You can remove it from your list. This removal is local only: it does not delete
         <translation>Файл</translation>
     </message>
     <message>
-        <source>Voice</source>
-        <extracomment>Menu allegati: messaggio vocale</extracomment>
-        <translation>Голосовое</translation>
-    </message>
-    <message>
         <source>Location</source>
         <extracomment>Menu allegati: posizione</extracomment>
         <translation>Место</translation>
@@ -2212,6 +2207,20 @@ You can remove it from your list. This removal is local only: it does not delete
         <source>Custom emoji</source>
         <extracomment>Menu allegati: emoji personalizzate (Premium)</extracomment>
         <translation>Эмодзи Premium</translation>
+    </message>
+    <message>
+        <source>No camera available.</source>
+        <extracomment>Videomessaggio: il telefono non ha fotocamere utilizzabili</extracomment>
+        <translation>Нет доступной камеры.</translation>
+    </message>
+    <message>
+        <source>Front camera</source>
+        <extracomment>Scelta della fotocamera per un videomessaggio</extracomment>
+        <translation>Передняя камера</translation>
+    </message>
+    <message>
+        <source>Rear camera</source>
+        <translation>Задняя камера</translation>
     </message>
 </context>
 <context>
@@ -3184,10 +3193,6 @@ You can remove it from your list. This removal is local only: it does not delete
         <translation>Больше параметров...</translation>
     </message>
     <message>
-        <source>Message deleted</source>
-        <translation>Сообщение удалено</translation>
-    </message>
-    <message>
         <source>Copy Message</source>
         <translation>Копировать сообщение</translation>
     </message>
@@ -3238,14 +3243,6 @@ You can remove it from your list. This removal is local only: it does not delete
     <message>
         <source>Pin Message</source>
         <translation>Закрепить сообщение</translation>
-    </message>
-    <message numerus="yes">
-        <source>%Ln messages of album deleted</source>
-        <translation>
-            <numerusform>Удалено %Ln сообщение альбома</numerusform>
-            <numerusform>Удалено %Ln сообщения альбома</numerusform>
-            <numerusform>Удалено %Ln сообщений альбома</numerusform>
-        </translation>
     </message>
     <message>
         <source>Delete album</source>
@@ -3373,6 +3370,19 @@ You can remove it from your list. This removal is local only: it does not delete
             <numerusform>%Ln голоса всего</numerusform>
             <numerusform>%Ln голосов всего</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>MessageRecorder</name>
+    <message>
+        <source>Hold to record, release to send</source>
+        <extracomment>Un tocco troppo breve sul microfono del composer</extracomment>
+        <translation>Удерживайте для записи, отпустите для отправки</translation>
+    </message>
+    <message>
+        <source>Slide to cancel</source>
+        <extracomment>Registrazione di un vocale: trascinare il dito a sinistra per annullare</extracomment>
+        <translation>Сдвиньте для отмены</translation>
     </message>
 </context>
 <context>
@@ -6150,6 +6160,19 @@ You can remove it from your list. This removal is local only: it does not delete
     </message>
 </context>
 <context>
+    <name>VideoNoteOverlay</name>
+    <message>
+        <source>The video message couldn&apos;t be prepared.</source>
+        <extracomment>Videomessaggio registrato ma non convertito</extracomment>
+        <translation>Не удалось подготовить видеосообщение.</translation>
+    </message>
+    <message>
+        <source>The camera couldn&apos;t start recording.</source>
+        <extracomment>La fotocamera non e&apos; partita in tempo</extracomment>
+        <translation>Камере не удалось начать запись.</translation>
+    </message>
+</context>
+<context>
     <name>VideoPage</name>
     <message>
         <source>Download of %1 successful.</source>
@@ -6185,45 +6208,6 @@ You can remove it from your list. This removal is local only: it does not delete
     <message>
         <source>Could not start the video converter.</source>
         <translation>Не удалось запустить конвертер видео.</translation>
-    </message>
-</context>
-<context>
-    <name>VoiceNoteOverlay</name>
-    <message>
-        <source>Record a Voice Note</source>
-        <translation>Записать голосовую заметку</translation>
-    </message>
-    <message>
-        <source>Press the button to start recording</source>
-        <translation>Нажмите кнопку, чтобы начать запись</translation>
-    </message>
-    <message>
-        <source>Unavailable</source>
-        <translation>Недоступно</translation>
-    </message>
-    <message>
-        <source>Starting</source>
-        <translation>Запуск</translation>
-    </message>
-    <message>
-        <source>Recording</source>
-        <translation>Запись</translation>
-    </message>
-    <message>
-        <source>Stopping</source>
-        <translation>Остановка</translation>
-    </message>
-    <message>
-        <source>Use recording</source>
-        <translation>Использовать запись</translation>
-    </message>
-    <message>
-        <source>Voice Note (%1)</source>
-        <translation>Голосовая заметка (%1)</translation>
-    </message>
-    <message>
-        <source>Ready</source>
-        <translation>Готово</translation>
     </message>
 </context>
 <context>

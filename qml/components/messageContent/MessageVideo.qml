@@ -352,6 +352,15 @@ MessageContentBase {
         visible: placeholderImage.status !== Image.Ready && !videoMinithumbnail.active
     }
 
+    // Un tocco in qualunque punto dell'anteprima avvia il video; a video avviato pausa e
+    // ripresa le gestisce il MouseArea del player. In selezione il tocco e' del messaggio.
+    MouseArea {
+        anchors.fill: parent
+        enabled: !videoComponentLoader.active && !videoDownloadBusyIndicator.running
+                 && !(messageListItem && messageListItem.precalculatedValues.pageIsSelecting)
+        onClicked: handlePlay()
+    }
+
     // Controlli DISCRETI in basso a sinistra (play + schermo intero), su una pill
     // scura semitrasparente: leggibili su qualsiasi frame senza rovinare la preview.
     Rectangle {

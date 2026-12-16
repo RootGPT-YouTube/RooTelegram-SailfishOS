@@ -32,7 +32,7 @@ import "../js/debug.js" as Debug
 
 ListItem {
     id: messageListItem
-    contentHeight: messageBackground.height + Theme.paddingMedium + ( topInfoVisible ? topInfoHeight + Theme.paddingSmall : 0 ) + ( translationItem.visible ? translationItem.height + Theme.paddingSmall : 0 ) + ( transcriptionItem.visible ? transcriptionItem.height + Theme.paddingSmall : 0 ) + ( reactionsColumn.visible ? reactionsColumn.height : 0 ) + ( commentsButton.visible ? commentsButton.height + Theme.paddingSmall : 0 )
+    contentHeight: messageBackground.height + Theme.paddingMedium + ( topInfoVisible ? topInfoHeight + Theme.paddingSmall : 0 ) + ( translationItem.visible ? translationItem.height + Theme.paddingSmall : 0 ) + ( transcriptionItem.visible ? transcriptionItem.height + Theme.paddingSmall : 0 ) + ( commentsButton.visible ? commentsButton.height + Theme.paddingSmall : 0 )
     Behavior on contentHeight { NumberAnimation { duration: 200 } }
     property var chatId
     property var messageId
@@ -244,41 +244,49 @@ ListItem {
     // And don't count "More Options..." for "Delete Message" if "Delete Message" is the only extra option
     readonly property bool haveSpaceForDeleteMessageMenuItem: (baseContextMenuItemCount + 3 - (deleteMessageIsOnlyExtraOption ? 1 : 0)) <= maxContextMenuItemCount
     property var chatReactions
-    property var messageReactions
+    // Fumetto delle reazioni della ChatPage.
+    property var reactionPopup: null
+
+    // Chiave di una reaction nel fumetto: l'emoji, o "custom:<id>" per una premium.
+    function reactionKey(type) {
+        if (type && type.custom_emoji_id) {
+            return "custom:" + type.custom_emoji_id;
+        }
+        return (type && type.emoji) ? type.emoji : "";
+    }
 
     // Reaction proponibili per QUESTO messaggio. Il gruppo fissa quante reaction
     // DIVERSE puo' avere un messaggio (max_reaction_count, 1..11): raggiunto il
     // limite, TDLib accetta solo quelle gia' presenti e rifiuta le altre con
     // «The reaction isn't available for the message». Come l'app ufficiale,
     // a limite raggiunto proponiamo solo quelle.
+    // premium: si possono aggiungere emoji premium. Serve l'abbonamento, e la chat deve
+    // accettare ogni reaction; nei canali «tutte» non comprende le emoji premium.
     function reactionsAllowedForMessage(chatList) {
-        var interaction = myMessage && myMessage.interaction_info ? myMessage.interaction_info.reactions : null;
         var present = [];
-        var list = interaction && interaction.reactions ? interaction.reactions : [];
-        for (var i = 0; i < list.length; i++) {
-            var type = list[i].type;
-            if (type && type["@type"] !== "reactionTypePaid") {
-                present.push(type.emoji || "");
+        for (var i = 0; i < reactions.length; i++) {
+            var key = reactionKey(reactions[i].type);
+            if (key !== "" && (appWindow.isPremium || key.indexOf("custom:") !== 0)) {
+                present.push(key);
             }
         }
         var chat = tdLibWrapper.getChat(chatId.toString());
         var available = chat ? chat.available_reactions : null;
         var limit = Number(available && available.max_reaction_count);
-        if (isNaN(limit) || limit < 1 || present.length < limit) {
-            return chatList;
+        if (!isNaN(limit) && limit >= 1 && reactions.length >= limit) {
+            return { emojis: present, premium: false };
         }
-        // chatList arriva dal C++ (QStringList): niente indexOf, scorriamo a mano.
-        var allowed = [];
+        // chatList arriva dal C++ (QStringList): copiata in un vero array.
+        var list = [];
         for (var j = 0; j < chatList.length; j++) {
-            if (present.indexOf(chatList[j]) !== -1) {
-                allowed.push(chatList[j]);
-            }
+            list.push(chatList[j]);
         }
-        return allowed;
+        return {
+            emojis: list,
+            premium: appWindow.isPremium && !page.isChannel
+                     && !!available && available["@type"] === "chatAvailableReactionsAll"
+        };
     }
-    // Lista "chi ha reagito e con quale reaction" (addedReaction[]), mostrata nel
-    // pannello stellina sotto al picker delle reaction disponibili.
-    property var messageAddedReactions: null
 
     // Chi ha VISTO il messaggio (messageViewer[] = {user_id, view_date}); disponibile solo
     // per i propri messaggi in gruppi piccoli/recenti (flag can_get_viewers del messaggio).
@@ -291,10 +299,9 @@ ListItem {
         }
         return names.join(", ");
     }
-    // Banda info in cima al bubble (reaction a sx + visualizzatori a dx): altezza = la più alta.
-    readonly property bool topInfoVisible: addedReactionsAbove.visible || messageViewersRow.visible
-    readonly property real topInfoHeight: Math.max(addedReactionsAbove.visible ? addedReactionsAbove.height : 0,
-                                                    messageViewersRow.visible ? messageViewersRow.height : 0)
+    // Banda info in cima al bubble: i visualizzatori.
+    readonly property bool topInfoVisible: messageViewersRow.visible
+    readonly property real topInfoHeight: messageViewersRow.visible ? messageViewersRow.height : 0
 
     highlighted: (down || (isSelected && messageAlbumMessageIds.length === 0) || additionalOptionsOpened || wasNavigatedTo) && !menuOpen
     openMenuOnPressAndHold: !messageListItem.precalculatedValues.pageIsSelecting || !isSelected
@@ -470,35 +477,16 @@ ListItem {
         return true;
     }
 
-    // Cancellazione (#1). In TDLib 1.8.62 le capability (can_be_deleted_for_all_users
-    // / only_for_self) NON sono più inline nel messaggio: si ottengono async con
-    // getMessageProperties. Al tap su "Cancella" chiediamo le proprietà; alla
-    // risposta (onMessagePropertiesReceived) se entrambe possibili mostriamo la
-    // scelta "per tutti"/"solo per me", altrimenti cancelliamo diretto. Remorse sempre.
-    property bool deletePending: false
-    property bool deletePendingAlbum: false
-
+    // Cancellazione: la fa la ChatPage (startBatchDeleteIds), non questo delegate. Mentre è
+    // aperta la scelta "per tutti"/"solo per me" la lista può distruggere il delegate: la
+    // conferma chiamava una funzione sparita e il messaggio non veniva cancellato.
     function requestDelete(album) {
-        deletePendingAlbum = album;
-        deletePending = true;
-        tdLibWrapper.getMessageProperties(page.chatInformation.id, myMessage.id);
-    }
-
-    function performDelete(album, revoke) {
-        if (album) {
-            deleteAlbum(revoke);
-        } else {
-            deleteMessage(revoke);
+        var ids = (album && isPartOfAlbum) ? chatModel.getMessageIdsForAlbum(myMessage.media_album_id) : [];
+        if (!ids || ids.length === 0) {
+            // anche quando il modello non ha ancora popolato l'album: almeno questo messaggio
+            ids = [ myMessage.id ];
         }
-    }
-
-    // revoke=true → cancella per tutti; false → solo per me. Il Remorse resta.
-    function deleteMessage(revoke) {
-        var chatId = page.chatInformation.id
-        var messageId = myMessage.id
-        Remorse.itemAction(messageListItem, qsTr("Message deleted"), function() {
-            tdLibWrapper.deleteMessages(chatId, [ messageId ], revoke);
-        })
+        page.startBatchDeleteIds(ids);
     }
 
     // Traduzione del messaggio (API nativa TDLib, nessun servizio esterno).
@@ -553,24 +541,6 @@ ListItem {
     // True quando il messaggio fa parte di un album multimediale TDLib
     // (più messaggi inviati in batch con stesso media_album_id).
     readonly property bool isPartOfAlbum: !!myMessage && !!myMessage.media_album_id && myMessage.media_album_id !== "0"
-
-    function deleteAlbum(revoke) {
-        if (!isPartOfAlbum) {
-            deleteMessage(revoke)
-            return
-        }
-        var chatId = page.chatInformation.id
-        var albumIds = chatModel.getMessageIdsForAlbum(myMessage.media_album_id)
-        if (!albumIds || albumIds.length === 0) {
-            // fallback: se il modello non ha ancora popolato l'album, cancella
-            // almeno il messaggio corrente per non dare un no-op silenzioso
-            albumIds = [ myMessage.id ]
-        }
-        var stringIds = albumIds.map(function(id) { return id.toString() })
-        Remorse.popupAction(page, qsTr("%Ln messages of album deleted", "", stringIds.length), function() {
-            tdLibWrapper.deleteMessages(chatId, stringIds, revoke);
-        })
-    }
 
     // [2.7] Le ex-funzioni deleteAllMessagesFromSender/banSender/reportSenderAsSpam
     // sono state inlinate (delegate-independent) dentro additionalItemsModel, vedi sopra.
@@ -685,12 +655,20 @@ ListItem {
             } else if (reaction.reaction_type && reaction.reaction_type.emoji) {
                 reactionText = reaction.reaction_type.emoji
             }
-            if (reactionText) {
+            var customId = (reaction.type && reaction.type.custom_emoji_id) ? reaction.type.custom_emoji_id.toString() : ""
+            if (reactionText || customId !== "") {
                 // 2.0 (#2): emoji della reaction RICEVUTA RADDOPPIATA (più leggibile).
                 // NB emojify applica un fattore 0.8 alla size → per raddoppiare l'emoji
                 // visibile passo size*2 (1.2 non cambiava nulla: 1.2*0.8≈1).
                 // La 👁️ del conteggio visualizzazioni resta alla dimensione base.
-                interactionText += ( "&nbsp;" + Emoji.emojify(reactionText, Math.round(size * 2)) );
+                // Premium: l'immagine se c'e' gia' (getCustomEmojiPath la chiede), se no l'emoji di ripiego.
+                var customPath = customId !== "" ? tdLibWrapper.getCustomEmojiPath(customId) : ""
+                if (customPath !== "") {
+                    var customSize = Math.round(size * 1.6)
+                    interactionText += "&nbsp;<img src=\"file://" + customPath + "\" align=\"bottom\" width=\"" + customSize + "\" height=\"" + customSize + "\"/>"
+                } else {
+                    interactionText += ( "&nbsp;" + Emoji.emojify(customId !== "" ? tdLibWrapper.getCustomEmojiFallback(customId) : reactionText, Math.round(size * 2)) );
+                }
                 if (!chatPage.isPrivateChat) {
                     var rawCount = (typeof reaction.total_count !== "undefined") ? reaction.total_count : reaction.count
                     var count = Functions.getShortenedCount(rawCount || 0)
@@ -703,67 +681,18 @@ ListItem {
         return interactionText;
     }
 
-    function openReactions() {
-        // I messaggi non ancora inviati (sending_state valorizzato), sponsorizzati
-        // o senza id valido hanno un message_id che TDLib rifiuta con
-        // MSG_ID_INVALID: evitiamo di interrogarlo (causava un toast d'errore).
-        var canQueryReactions = !!messageListItem.messageId
-                && messageListItem.messageId.toString() !== "0"
-                && !(myMessage && myMessage.sending_state);
-        if (messageListItem.chatReactions) {
-            Debug.log("Using chat reactions")
-            messageListItem.messageReactions = reactionsAllowedForMessage(chatReactions)
-            showItemCompletelyTimer.requestedIndex = index;
-            showItemCompletelyTimer.start();
-        } else if (canQueryReactions) {
-            Debug.log("Obtaining message reactions")
-            tdLibWrapper.getMessageAvailableReactions(messageListItem.chatId, messageListItem.messageId);
+    // Apre il fumetto delle reazioni nel punto toccato (coordinate di item).
+    function openReactions(item, x, y) {
+        // I messaggi non ancora inviati, sponsorizzati o senza id valido hanno un
+        // message_id che TDLib rifiuta con MSG_ID_INVALID.
+        if (!reactionPopup || !messageId || messageId.toString() === "0"
+                || !myMessage || myMessage.sending_state || myMessage["@type"] === "sponsoredMessage") {
+            return;
         }
-        // Chi ha reagito e con cosa (asincrono: arriva via onMessageAddedReactionsReceived).
-        // La interroghiamo per ogni messaggio con id valido: dove TDLib non la
-        // espone (gruppi grandi) risponde MSG_ID_INVALID, ora ignorato a livello
-        // di handleErrorMessage (niente toast), senza rompere la lista reattori
-        // nelle chat dove invece è disponibile.
-        messageListItem.messageAddedReactions = null;
-        if (canQueryReactions) {
-            tdLibWrapper.getMessageAddedReactions(messageListItem.chatId, messageListItem.messageId);
-        }
-        // Chi ha VISTO il messaggio: solo dove TDLib lo consente (can_get_viewers =
-        // propri messaggi in gruppi piccoli/recenti). Altrimenti non interroghiamo.
-        messageListItem.messageViewers = null;
-        if (canQueryReactions && myMessage && myMessage.can_get_viewers) {
-            tdLibWrapper.getMessageViewers(messageListItem.chatId, messageListItem.messageId);
-        }
-        selectReactionBubble.visible = false;
-    }
-
-    function addedReactionEmoji(reactionType) {
-        if (reactionType && reactionType.emoji) {
-            return reactionType.emoji;
-        }
-        return ""; // custom emoji: nessuna emoji standard renderizzabile
-    }
-
-    function addedReactionSenderName(senderId) {
-        if (!senderId) {
-            return qsTr("Someone");
-        }
-        if (senderId.user_id) {
-            var user = tdLibWrapper.getUserInformation("" + senderId.user_id);
-            if (user) {
-                var name = ((user.first_name ? user.first_name : "") + " " + (user.last_name ? user.last_name : "")).trim();
-                if (name.length > 0) {
-                    return name;
-                }
-            }
-        }
-        if (senderId.chat_id) {
-            var chat = tdLibWrapper.getChat("" + senderId.chat_id);
-            if (chat && chat.title) {
-                return chat.title;
-            }
-        }
-        return qsTr("Someone");
+        var available = chatReactions || tdLibWrapper.getChatReactions(page.chatInformation.id);
+        var allowed = reactionsAllowedForMessage(available);
+        reactionPopup.open(chatId, messageId, allowed.emojis, allowed.premium, reactions || [],
+                           item.mapToItem(reactionPopup, x, y));
     }
 
     function getContentWidthMultiplier() {
@@ -819,22 +748,25 @@ ListItem {
         if (messageOptionsDrawer.sourceItem !== messageListItem) {
             messageOptionsDrawer.open = false
         }
-        // Allow extra context to react to click
+        // Contenuti che al tocco si aprono (foto, posizione, contatto...): il tocco e' loro.
         var extraContent = extraContentLoader.item
-        if (extraContent && extraContentLoader.contains(mapToItem(extraContentLoader, mouse.x, mouse.y))) {
-            extraContent.clicked()
-        } else if (webPagePreviewLoader.item) {
-            webPagePreviewLoader.item.clicked()
+        if (extraContent && extraContentLoader.contains(mapToItem(extraContentLoader, mouse.x, mouse.y))
+                && tapReactsOnContent.indexOf(myMessage.content["@type"]) === -1) {
+            extraContent.clicked();
+            return;
+        }
+        // Il riquadro di anteprima di un link mostra per intero la descrizione (o la riaccorcia).
+        var preview = webPagePreviewLoader.item
+        if (preview && webPagePreviewLoader.contains(mapToItem(webPagePreviewLoader, mouse.x, mouse.y))) {
+            preview.clicked();
+            return;
         }
 
         if (messageListItem.isOwnMessage) {
             // Sui PROPRI messaggi la reaction è inutile: il tap mostra/chiude CHI ha
-            // visto il messaggio (👁) invece della stellina. Disponibile solo se TDLib
-            // lo consente (can_get_viewers: gruppi piccoli/recenti); altrimenti niente.
-            // can_get_viewers è inaffidabile nella cache (spesso assente anche quando
-            // disponibile) → interroghiamo sempre; TDLib risponde con la lista (vuota
-            // dove non disponibile, senza errori bloccanti).
-            selectReactionBubble.visible = false;
+            // visto il messaggio (👁). can_get_viewers è inaffidabile nella cache
+            // (spesso assente anche quando disponibile) → interroghiamo sempre; TDLib
+            // risponde con la lista (vuota dove non disponibile, senza errori bloccanti).
             // I "visti" (👁) esistono SOLO nei gruppi: in chat private/canali
             // getMessageViewers darebbe l'errore "Can't get viewers of incoming
             // messages" (#12). Quindi interroghiamo solo in basic/supergruppi.
@@ -845,42 +777,20 @@ ListItem {
                 tdLibWrapper.getMessageViewers(messageListItem.chatId, messageListItem.messageId);
                 elementSelected(index);
             }
-        } else if (messageListItem.messageReactions) {
-            messageListItem.messageReactions = null;
-            selectReactionBubble.visible = false;
         } else {
-            selectReactionBubble.visible = !selectReactionBubble.visible;
             elementSelected(index);
+            openReactions(messageListItem, mouse.x, mouse.y);
         }
     }
 
-    onDoubleClicked: {
-        openReactions();
-    }
+    // Contenuti il cui tocco, fuori dai loro pulsanti, non fa nulla: vale come sul testo.
+    readonly property var tapReactsOnContent: ["messageAudio", "messageVoiceNote", "messageDocument",
+                                               "messagePoll", "messageGame", "messageAnimation"]
 
+    // Vale tutta la riga, anche accanto al fumetto: su un messaggio breve centrare il
+    // fumetto era difficile. Sul fumetto ci pensa LongPressArea (messageTextItem).
     onPressAndHold: {
-        if (!openMenuOnPressAndHold) {
-            return;
-        }
-        if (typeof mouse === "undefined" ||
-                typeof mouse.x === "undefined" ||
-                typeof mouse.y === "undefined") {
-            openContextMenu();
-            return;
-        }
-        var messageTopLeft = messageBackground.mapToItem(messageListItem, 0, 0);
-        if (typeof messageTopLeft.x === "undefined" ||
-                typeof messageTopLeft.y === "undefined" ||
-                messageBackground.width <= 0 ||
-                messageBackground.height <= 0) {
-            openContextMenu();
-            return;
-        }
-        var pressedOnMessage = mouse.x >= messageTopLeft.x &&
-                mouse.x <= (messageTopLeft.x + messageBackground.width) &&
-                mouse.y >= messageTopLeft.y &&
-                mouse.y <= (messageTopLeft.y + messageBackground.height);
-        if (pressedOnMessage) {
+        if (openMenuOnPressAndHold) {
             openContextMenu();
         }
     }
@@ -909,13 +819,10 @@ ListItem {
     Connections {
         target: chatPage
         onResetElements: {
-            messageListItem.messageReactions = null;
-            selectReactionBubble.visible = false;
             clearSelectedText();
         }
         onElementSelected: {
             if (elementIndex !== index) {
-                selectReactionBubble.visible = false;
                 clearSelectedText();
             }
         }
@@ -1056,29 +963,6 @@ ListItem {
                 messageListItem.translatedText = Emoji.emojify(Functions.pageBlocksToText(richMessage.blocks, false), Theme.fontSizeSmall)
             }
         }
-        onMessagePropertiesReceived: {
-            if (!messageListItem.deletePending) {
-                return;
-            }
-            if (chatId !== page.chatInformation.id || messageId !== myMessage.id) {
-                return;
-            }
-            messageListItem.deletePending = false;
-            var album = messageListItem.deletePendingAlbum;
-            var forAll = !!properties.can_be_deleted_for_all_users;
-            var forSelf = !!properties.can_be_deleted_only_for_self;
-            if (forAll && forSelf) {
-                // Entrambe possibili → chiedi "per tutti" / "solo per me".
-                var cnt = album
-                    ? (chatModel.getMessageIdsForAlbum(myMessage.media_album_id) || [ myMessage.id ]).length
-                    : 1;
-                var dlg = pageStack.push(Qt.resolvedUrl("../components/DeleteMessagesChoiceDialog.qml"), { "count": cnt });
-                dlg.accepted.connect(function() { messageListItem.performDelete(album, dlg.revoke); });
-            } else {
-                // Una sola opzione: per tutti se consentito, altrimenti solo per me.
-                messageListItem.performDelete(album, forAll);
-            }
-        }
         onErrorReceived: {
             // extra == "translateMessage:<chatId>:<messageId>" della richiesta: se
             // la traduzione fallisce (FLOOD_WAIT, lingua non supportata) sblocca lo stato.
@@ -1086,33 +970,10 @@ ListItem {
                     || extra === "translateRichMessage:" + page.chatInformation.id + ":" + myMessage.id) {
                 messageListItem.translating = false
             }
-            // Fallback cancellazione: se getMessageProperties fallisce, cancella
-            // comunque (solo per me, sempre consentito) per non lasciare il tap a vuoto.
-            if (messageListItem.deletePending &&
-                    extra === "messageProperties:" + page.chatInformation.id + ":" + myMessage.id) {
-                messageListItem.deletePending = false;
-                messageListItem.performDelete(messageListItem.deletePendingAlbum, false);
-            }
         }
         onMessageNotFound: {
             if (messageId === myMessage.reply_to_message_id) {
                 messageInReplyToLoader.inReplyToMessageDeleted = true;
-            }
-        }
-        onAvailableReactionsReceived: {
-            if (messageListItem.messageId === messageId &&
-                    pageStack.currentPage === chatPage) {
-                Debug.log("Available reactions for this message: " + reactions);
-                messageListItem.messageReactions = reactions;
-                showItemCompletelyTimer.requestedIndex = messageIndex;
-                showItemCompletelyTimer.start();
-            } else {
-                messageListItem.messageReactions = null;
-            }
-        }
-        onMessageAddedReactionsReceived: {
-            if (messageListItem.messageId === messageId) {
-                messageListItem.messageAddedReactions = reactions;
             }
         }
         onMessageViewersReceived: {
@@ -1125,38 +986,6 @@ ListItem {
         }
         onCustomEmojiAssetsUpdated: {
             refreshRenderedMessageText();
-        }
-    }
-
-    Timer {
-        id: showItemCompletelyTimer
-
-        property int requestedIndex: (chatView.count - 1)
-
-        repeat: false
-        running: false
-        interval: 200
-        triggeredOnStart: false
-        onTriggered: {
-            if (requestedIndex === messageIndex) {
-                chatView.highlightMoveDuration = -1;
-                chatView.highlightResizeDuration = -1;
-                chatView.scrollToIndex(requestedIndex);
-                chatView.highlightMoveDuration = 0;
-                chatView.highlightResizeDuration = 0;
-            }
-            Debug.log("Show item completely timer triggered, requested index: " + requestedIndex + ", current index: " + index)
-            if (requestedIndex === index) {
-                var p = chatView.contentItem.mapFromItem(reactionsColumn, 0, 0)
-                if (chatView.contentY > p.y || p.y + reactionsColumn.height > chatView.contentY + chatView.height) {
-                    Debug.log("Moving reactions for item at", requestedIndex, "info the view")
-                    chatView.highlightMoveDuration = -1
-                    chatView.highlightResizeDuration = -1
-                    chatView.scrollToIndex(requestedIndex, height <= chatView.height ? ListView.Contain : ListView.End)
-                    chatView.highlightMoveDuration = 0
-                    chatView.highlightResizeDuration = 0
-                }
-            }
         }
     }
 
@@ -1229,40 +1058,6 @@ ListItem {
         }
     }
 
-    // 2.0 abbellimento (#4): la lista "chi ha reagito" (emoji + nome) compare SOPRA
-    // il bubble del messaggio (non più sotto le reaction); il messaggio scende per
-    // fare spazio. Visibile finché il menu del messaggio è aperto (messageAddedReactions).
-    Column {
-        id: addedReactionsAbove
-        width: parent.width - ( 2 * Theme.horizontalPageMargin )
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: Theme.paddingSmall
-        spacing: Theme.paddingSmall
-        visible: messageListItem.messageAddedReactions ? messageListItem.messageAddedReactions.length > 0 : false
-
-        Repeater {
-            model: messageListItem.messageAddedReactions
-
-            Row {
-                spacing: Theme.paddingMedium
-
-                Image {
-                    source: Emoji.getEmojiPath(messageListItem.addedReactionEmoji(modelData.type))
-                    width: status === Image.Ready ? Theme.fontSizeMedium : 0
-                    height: Theme.fontSizeMedium
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-
-                Label {
-                    text: messageListItem.addedReactionSenderName(modelData.sender_id)
-                    font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.secondaryHighlightColor
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-            }
-        }
-    }
-
     // Chi ha VISTO il messaggio: in alto a DESTRA del bubble (occhio + nomi). Compare al
     // tap quando TDLib lo consente (can_get_viewers: propri messaggi, gruppi piccoli/recenti).
     Column {
@@ -1324,7 +1119,7 @@ ListItem {
         layoutDirection: messageListItem.useOutgoingLayout ? Qt.RightToLeft : Qt.LeftToRight
         anchors.horizontalCenter: Functions.isWidescreen(appWindow) ? undefined : parent.horizontalCenter
         anchors.left: Functions.isWidescreen(appWindow) ? parent.left : undefined
-        // Scende sotto la lista "chi ha reagito" quando è visibile (#4).
+        // Scende sotto i visualizzatori quando sono visibili.
         y: messageListItem.topInfoVisible
            ? (Theme.paddingSmall + messageListItem.topInfoHeight + Theme.paddingSmall)
            : Theme.paddingSmall
@@ -1357,8 +1152,10 @@ ListItem {
             }
         }
 
-        Item {
+        LongPressArea {
             id: messageTextItem
+            active: messageListItem.openMenuOnPressAndHold
+            onLongPressed: openContextMenu()
 
             width: precalculatedValues.textItemWidth
             height: messageBackground.height
@@ -1509,11 +1306,6 @@ ListItem {
                                             messageOverlayLoader.active = true
                                             messageOverlayLoader.overlayMessage = messageInReplyToRow.inReplyToMessage
                                         }
-                                    }
-                                }
-                                onPressAndHold: {
-                                    if (openMenuOnPressAndHold) {
-                                        openContextMenu()
                                     }
                                 }
                             }
@@ -1811,7 +1603,8 @@ ListItem {
                     height: ( ( chatPage.isChannel && messageViewCount > 0 ) || reactions.length > 0 ) ? ( Math.max(Theme.fontSizeExtraSmall, Math.round(Theme.fontSizeTiny * 1.6)) + Theme.paddingSmall ) : 0
                     sourceComponent: Component {
                         Label {
-                            text: getInteractionText(messageViewCount, reactions, font.pixelSize, Theme.highlightColor)
+                            // revealedSpoilersVersion: cresce anche all'arrivo delle immagini premium.
+                            text: (messageListItem.revealedSpoilersVersion, getInteractionText(messageViewCount, reactions, font.pixelSize, Theme.highlightColor))
                             width: parent.width
                             font.pixelSize: Theme.fontSizeTiny
                             color: messageListItem.barbara ? BarbaraTheme.inkSecondary
@@ -1821,47 +1614,14 @@ ListItem {
                             maximumLineCount: 1
                             elide: Text.ElideRight
                             MouseArea {
+                                id: interactionMouseArea
                                 anchors.fill: parent
-                                onClicked: {
-                                    if (messageListItem.messageReactions) {
-                                        messageListItem.messageReactions = null;
-                                        selectReactionBubble.visible = false;
-                                    } else {
-                                        openReactions();
-                                    }
-                                }
+                                onClicked: openReactions(interactionMouseArea, mouse.x, mouse.y)
                             }
                         }
                     }
                 }
 
-            }
-
-            Rectangle {
-                id: selectReactionBubble
-                visible: false
-                opacity: visible ? 0.5 : 0.0
-                Behavior on opacity { NumberAnimation {} }
-                anchors {
-                    horizontalCenter: messageListItem.useOutgoingLayout ? messageBackground.left : messageBackground.right
-                    verticalCenter: messageBackground.verticalCenter
-                }
-                height: Theme.itemSizeExtraSmall
-                width: Theme.itemSizeExtraSmall
-                color: Theme.primaryColor
-                radius: parent.width / 2
-            }
-
-            IconButton {
-                id: selectReactionButton
-                visible: selectReactionBubble.visible
-                opacity: visible ? 1.0 : 0.0
-                Behavior on opacity { NumberAnimation {} }
-                icon.source: "image://theme/icon-s-favorite"
-                anchors.centerIn: selectReactionBubble
-                onClicked: {
-                    openReactions();
-                }
             }
 
         }
@@ -1875,7 +1635,7 @@ ListItem {
         readonly property int replyCount: replyInfo ? (replyInfo.reply_count || 0) : 0
 
         anchors {
-            top: reactionsColumn.visible ? reactionsColumn.bottom : (translationItem.visible ? translationItem.bottom : (transcriptionItem.visible ? transcriptionItem.bottom : messageTextRow.bottom))
+            top: translationItem.visible ? translationItem.bottom : (transcriptionItem.visible ? transcriptionItem.bottom : messageTextRow.bottom)
             topMargin: Theme.paddingSmall
             horizontalCenter: parent.horizontalCenter
         }
@@ -1935,8 +1695,7 @@ ListItem {
         }
     }
 
-    // Sezione testo tradotto: fratello di reactionsColumn, con visibilità propria
-    // (NON figlio di reactionsColumn, altrimenti sparirebbe sui messaggi senza reazioni).
+    // Sezione testo tradotto.
     Column {
         id: translationItem
         width: parent.width - ( 2 * Theme.horizontalPageMargin )
@@ -2014,81 +1773,4 @@ ListItem {
             wrapMode: Text.Wrap
         }
     }
-
-    Column {
-        id: reactionsColumn
-        width: parent.width - ( 2 * Theme.horizontalPageMargin )
-        anchors.top: translationItem.visible ? translationItem.bottom : (transcriptionItem.visible ? transcriptionItem.bottom : messageTextRow.bottom)
-        anchors.topMargin: Theme.paddingMedium
-        anchors.horizontalCenter: parent.horizontalCenter
-        visible: messageListItem.messageReactions ? ( messageListItem.messageReactions.length > 0 ? true : false ) : false
-        opacity: messageListItem.messageReactions ? ( messageListItem.messageReactions.length > 0 ? 1 : 0 ) : 0
-        Behavior on opacity { NumberAnimation {} }
-        spacing: Theme.paddingMedium
-
-        Flickable {
-            width: parent.width
-            height: reactionsResultRow.height + 2 * Theme.paddingMedium
-            anchors.horizontalCenter: parent.horizontalCenter
-            contentWidth: reactionsResultRow.width
-            clip: true
-            Row {
-                id: reactionsResultRow
-                spacing: Theme.paddingMedium
-                Repeater {
-                    model: messageListItem.messageReactions
-
-                    Item {
-                        height: singleReactionRow.height
-                        width: singleReactionRow.width
-
-                        Row {
-                            id: singleReactionRow
-                            spacing: Theme.paddingMedium
-
-                            Image {
-                                id: emojiPicture
-                                source: Emoji.getEmojiPath(modelData)
-                                width: status === Image.Ready ? Theme.fontSizeExtraLarge : 0
-                                height: Theme.fontSizeExtraLarge
-                            }
-
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            onClicked: {
-                                for (var i = 0; i < reactions.length; i++) {
-                                    var reaction = reactions[i]
-                                    var reactionText = ""
-                                    if (reaction.reaction) {
-                                        reactionText = reaction.reaction
-                                    } else if (reaction.type && reaction.type.emoji) {
-                                        reactionText = reaction.type.emoji
-                                    } else if (reaction.reaction_type && reaction.reaction_type.emoji) {
-                                        reactionText = reaction.reaction_type.emoji
-                                    }
-                                    if (reactionText === modelData) {
-                                        var isChosen = reaction.is_chosen === true || reaction.is_selected === true
-                                        if (isChosen) {
-                                            // Reaction is already selected
-                                            tdLibWrapper.removeMessageReaction(chatId, messageId, reactionText)
-                                            messageReactions = null
-                                            return
-                                        }
-                                        break
-                                    }
-                                }
-                                // Reaction is not yet selected
-                                tdLibWrapper.addMessageReaction(chatId, messageId, modelData)
-                                messageReactions = null
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-
 }

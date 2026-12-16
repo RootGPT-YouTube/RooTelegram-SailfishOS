@@ -180,6 +180,16 @@ void AppSettings::setBarbaraGlowTitles(bool enable)
     }
 }
 
+int AppSettings::videoNoteRotation(const QString &key) const
+{
+    return settings.value("videoNoteRotation/" + key, 0).toInt();
+}
+
+void AppSettings::setVideoNoteRotation(const QString &key, int degrees)
+{
+    settings.setValue("videoNoteRotation/" + key, ((degrees % 360) + 360) % 360);
+}
+
 bool AppSettings::keepCurrentChatOnMinimize() const
 {
     return settings.value(KEY_KEEP_CURRENT_CHAT_ON_MINIMIZE, false).toBool();

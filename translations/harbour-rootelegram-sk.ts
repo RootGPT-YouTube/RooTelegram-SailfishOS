@@ -2174,11 +2174,6 @@ Môžete ju odstrániť zo svojho zoznamu. Toto odstránenie je iba lokálne: ni
         <translation>Súbor</translation>
     </message>
     <message>
-        <source>Voice</source>
-        <extracomment>Menu allegati: messaggio vocale</extracomment>
-        <translation>Hlasová</translation>
-    </message>
-    <message>
         <source>Location</source>
         <extracomment>Menu allegati: posizione</extracomment>
         <translation>Poloha</translation>
@@ -2212,6 +2207,20 @@ Môžete ju odstrániť zo svojho zoznamu. Toto odstránenie je iba lokálne: ni
         <source>Custom emoji</source>
         <extracomment>Menu allegati: emoji personalizzate (Premium)</extracomment>
         <translation>Prémiové emoji</translation>
+    </message>
+    <message>
+        <source>No camera available.</source>
+        <extracomment>Videomessaggio: il telefono non ha fotocamere utilizzabili</extracomment>
+        <translation>Nie je dostupný žiadny fotoaparát.</translation>
+    </message>
+    <message>
+        <source>Front camera</source>
+        <extracomment>Scelta della fotocamera per un videomessaggio</extracomment>
+        <translation>Predný fotoaparát</translation>
+    </message>
+    <message>
+        <source>Rear camera</source>
+        <translation>Zadný fotoaparát</translation>
     </message>
 </context>
 <context>
@@ -3184,10 +3193,6 @@ Môžete ju odstrániť zo svojho zoznamu. Toto odstránenie je iba lokálne: ni
         <translation>Viac možností…</translation>
     </message>
     <message>
-        <source>Message deleted</source>
-        <translation>Správa bola odstránená</translation>
-    </message>
-    <message>
         <source>Copy Message</source>
         <translation>Kopírovať správu</translation>
     </message>
@@ -3238,14 +3243,6 @@ Môžete ju odstrániť zo svojho zoznamu. Toto odstránenie je iba lokálne: ni
     <message>
         <source>Pin Message</source>
         <translation>Pripnúť správu</translation>
-    </message>
-    <message numerus="yes">
-        <source>%Ln messages of album deleted</source>
-        <translation>
-            <numerusform>%Ln správa z albumu bola zmazaná</numerusform>
-            <numerusform>%Ln správy z albumu boli zmazané</numerusform>
-            <numerusform>%Ln správ z albumu bolo zmazaných</numerusform>
-        </translation>
     </message>
     <message>
         <source>Delete album</source>
@@ -3373,6 +3370,19 @@ Môžete ju odstrániť zo svojho zoznamu. Toto odstránenie je iba lokálne: ni
             <numerusform>%Ln voliči celkom</numerusform>
             <numerusform>%Ln voličov celkom</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>MessageRecorder</name>
+    <message>
+        <source>Hold to record, release to send</source>
+        <extracomment>Un tocco troppo breve sul microfono del composer</extracomment>
+        <translation>Podržaním nahrávate, uvoľnením odošlete</translation>
+    </message>
+    <message>
+        <source>Slide to cancel</source>
+        <extracomment>Registrazione di un vocale: trascinare il dito a sinistra per annullare</extracomment>
+        <translation>Potiahnutím zrušíte</translation>
     </message>
 </context>
 <context>
@@ -6150,6 +6160,19 @@ Môžete ju odstrániť zo svojho zoznamu. Toto odstránenie je iba lokálne: ni
     </message>
 </context>
 <context>
+    <name>VideoNoteOverlay</name>
+    <message>
+        <source>The video message couldn&apos;t be prepared.</source>
+        <extracomment>Videomessaggio registrato ma non convertito</extracomment>
+        <translation>Videosprávu sa nepodarilo pripraviť.</translation>
+    </message>
+    <message>
+        <source>The camera couldn&apos;t start recording.</source>
+        <extracomment>La fotocamera non e&apos; partita in tempo</extracomment>
+        <translation>Fotoaparát nedokázal spustiť nahrávanie.</translation>
+    </message>
+</context>
+<context>
     <name>VideoPage</name>
     <message>
         <source>Download of %1 successful.</source>
@@ -6185,45 +6208,6 @@ Môžete ju odstrániť zo svojho zoznamu. Toto odstránenie je iba lokálne: ni
     <message>
         <source>Could not start the video converter.</source>
         <translation>Nemožno spustiť konvertor videa.</translation>
-    </message>
-</context>
-<context>
-    <name>VoiceNoteOverlay</name>
-    <message>
-        <source>Record a Voice Note</source>
-        <translation>Zaznamenať hlasovú poznámku</translation>
-    </message>
-    <message>
-        <source>Press the button to start recording</source>
-        <translation>Stlačiť tlačidlo na začatie záznamu</translation>
-    </message>
-    <message>
-        <source>Unavailable</source>
-        <translation>Nedostupné</translation>
-    </message>
-    <message>
-        <source>Starting</source>
-        <translation>Spustené</translation>
-    </message>
-    <message>
-        <source>Recording</source>
-        <translation>Záznam</translation>
-    </message>
-    <message>
-        <source>Stopping</source>
-        <translation>Zastavenie</translation>
-    </message>
-    <message>
-        <source>Use recording</source>
-        <translation>Použiť záznam</translation>
-    </message>
-    <message>
-        <source>Voice Note (%1)</source>
-        <translation>Hlasová poznámka (%1)</translation>
-    </message>
-    <message>
-        <source>Ready</source>
-        <translation>Pripravené</translation>
     </message>
 </context>
 <context>

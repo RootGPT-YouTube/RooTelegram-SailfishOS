@@ -26,7 +26,7 @@ TARGET = harbour-rootelegram
 # NB: usiamo RT_APP_VERSION (non `VERSION`) perché qmake tratta `VERSION`
 # come variabile riservata e su template app la riduce a major.minor
 # quando viene espansa con $$VERSION, troncando il patch.
-RT_APP_VERSION = 4.1.3
+RT_APP_VERSION = 4.2
 VERSION = $$RT_APP_VERSION
 
 CONFIG += sailfishapp sailfishapp_i18n c++17
@@ -44,6 +44,7 @@ DEFINES += APP_VERSION=\\\"$$RT_APP_VERSION\\\"
 SOURCES += src/harbour-rootelegram.cpp \
     src/appsettings.cpp \
     src/boolfiltermodel.cpp \
+    src/longpressarea.cpp \
     src/chatpermissionfiltermodel.cpp \
     src/chatlistmodel.cpp \
     src/archivedchatsmodel.cpp \
@@ -113,7 +114,9 @@ DISTFILES += qml/harbour-rootelegram.qml \
     qml/components/TDLibMinithumbnail.qml \
     qml/components/TDLibPhoto.qml \
     qml/components/TDLibThumbnail.qml \
-    qml/components/VoiceNoteOverlay.qml \
+    qml/components/MessageRecorder.qml \
+    qml/components/ReactionPopup.qml \
+    qml/components/VideoNoteOverlay.qml \
     qml/components/chatInformationPage/ChatInformationPageContent.qml \
     qml/components/chatInformationPage/ChatInformationProfilePicture.qml \
     qml/components/chatInformationPage/ChatInformationTabItemBase.qml \
@@ -399,6 +402,7 @@ INSTALLS += telegram tdjsonsymlink 86.png 108.png 128.png 172.png 256.png \
 HEADERS += \
     src/appsettings.h \
     src/boolfiltermodel.h \
+    src/longpressarea.h \
     src/chatpermissionfiltermodel.h \
     src/chatlistmodel.h \
     src/archivedchatsmodel.h \

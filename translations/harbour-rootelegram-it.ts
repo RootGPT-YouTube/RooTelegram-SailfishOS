@@ -2160,11 +2160,6 @@ Puoi rimuoverlo dalla tua lista. Questa rimozione è solo locale: non elimina nu
         <translation>File</translation>
     </message>
     <message>
-        <source>Voice</source>
-        <extracomment>Menu allegati: messaggio vocale</extracomment>
-        <translation>Vocale</translation>
-    </message>
-    <message>
         <source>Location</source>
         <extracomment>Menu allegati: posizione</extracomment>
         <translation>Posizione</translation>
@@ -2198,6 +2193,20 @@ Puoi rimuoverlo dalla tua lista. Questa rimozione è solo locale: non elimina nu
         <source>Custom emoji</source>
         <extracomment>Menu allegati: emoji personalizzate (Premium)</extracomment>
         <translation>Emoji Premium</translation>
+    </message>
+    <message>
+        <source>No camera available.</source>
+        <extracomment>Videomessaggio: il telefono non ha fotocamere utilizzabili</extracomment>
+        <translation>Nessuna fotocamera disponibile.</translation>
+    </message>
+    <message>
+        <source>Front camera</source>
+        <extracomment>Scelta della fotocamera per un videomessaggio</extracomment>
+        <translation>Fotocamera frontale</translation>
+    </message>
+    <message>
+        <source>Rear camera</source>
+        <translation>Fotocamera posteriore</translation>
     </message>
 </context>
 <context>
@@ -3167,10 +3176,6 @@ Puoi rimuoverlo dalla tua lista. Questa rimozione è solo locale: non elimina nu
         <translation>Opzioni aggiuntive...</translation>
     </message>
     <message>
-        <source>Message deleted</source>
-        <translation>Messaggio cancellato</translation>
-    </message>
-    <message>
         <source>Copy Message</source>
         <translation>Copia messaggio</translation>
     </message>
@@ -3221,13 +3226,6 @@ Puoi rimuoverlo dalla tua lista. Questa rimozione è solo locale: non elimina nu
     <message>
         <source>Pin Message</source>
         <translation>Fissa messaggio</translation>
-    </message>
-    <message numerus="yes">
-        <source>%Ln messages of album deleted</source>
-        <translation>
-            <numerusform>%Ln messaggio dell&apos;album eliminato</numerusform>
-            <numerusform>%Ln messaggi dell&apos;album eliminati</numerusform>
-        </translation>
     </message>
     <message>
         <source>Delete album</source>
@@ -3350,6 +3348,19 @@ Puoi rimuoverlo dalla tua lista. Questa rimozione è solo locale: non elimina nu
             <numerusform>%Ln voto in totale</numerusform>
             <numerusform>%Ln voti in totale</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>MessageRecorder</name>
+    <message>
+        <source>Hold to record, release to send</source>
+        <extracomment>Un tocco troppo breve sul microfono del composer</extracomment>
+        <translation>Tieni premuto per registrare, rilascia per inviare</translation>
+    </message>
+    <message>
+        <source>Slide to cancel</source>
+        <extracomment>Registrazione di un vocale: trascinare il dito a sinistra per annullare</extracomment>
+        <translation>Scorri per annullare</translation>
     </message>
 </context>
 <context>
@@ -6104,6 +6115,19 @@ Puoi rimuoverlo dalla tua lista. Questa rimozione è solo locale: non elimina nu
     </message>
 </context>
 <context>
+    <name>VideoNoteOverlay</name>
+    <message>
+        <source>The video message couldn&apos;t be prepared.</source>
+        <extracomment>Videomessaggio registrato ma non convertito</extracomment>
+        <translation>Non è stato possibile preparare il videomessaggio.</translation>
+    </message>
+    <message>
+        <source>The camera couldn&apos;t start recording.</source>
+        <extracomment>La fotocamera non e&apos; partita in tempo</extracomment>
+        <translation>La fotocamera non è riuscita ad avviare la registrazione.</translation>
+    </message>
+</context>
+<context>
     <name>VideoPage</name>
     <message>
         <source>Download of %1 successful.</source>
@@ -6139,45 +6163,6 @@ Puoi rimuoverlo dalla tua lista. Questa rimozione è solo locale: non elimina nu
     <message>
         <source>Could not start the video converter.</source>
         <translation>Impossibile avviare il convertitore video.</translation>
-    </message>
-</context>
-<context>
-    <name>VoiceNoteOverlay</name>
-    <message>
-        <source>Record a Voice Note</source>
-        <translation>Registra una nota vocale</translation>
-    </message>
-    <message>
-        <source>Press the button to start recording</source>
-        <translation>Premi il pulsante per iniziare la registrazione</translation>
-    </message>
-    <message>
-        <source>Unavailable</source>
-        <translation>Non disponibile</translation>
-    </message>
-    <message>
-        <source>Starting</source>
-        <translation>Inizia</translation>
-    </message>
-    <message>
-        <source>Recording</source>
-        <translation>In registrazione</translation>
-    </message>
-    <message>
-        <source>Stopping</source>
-        <translation>Stop</translation>
-    </message>
-    <message>
-        <source>Use recording</source>
-        <translation>Usa registrazione</translation>
-    </message>
-    <message>
-        <source>Voice Note (%1)</source>
-        <translation>Nota vocale (%1)</translation>
-    </message>
-    <message>
-        <source>Ready</source>
-        <translation>Pronto</translation>
     </message>
 </context>
 <context>

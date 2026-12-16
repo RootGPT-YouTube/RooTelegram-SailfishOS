@@ -110,6 +110,11 @@ public:
     bool barbaraGlowTitles() const;
     void setBarbaraGlowTitles(bool enable);
 
+    // Videomessaggi: rotazione scelta dall'utente (0/90/180/270), una per chiave
+    // (fotocamera + mirino o file). Serve dove il porting dichiara male il sensore.
+    Q_INVOKABLE int videoNoteRotation(const QString &key) const;
+    Q_INVOKABLE void setVideoNoteRotation(const QString &key, int degrees);
+
     bool keepCurrentChatOnMinimize() const;
     void setKeepCurrentChatOnMinimize(bool enable);
 

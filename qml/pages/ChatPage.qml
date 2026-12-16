@@ -22,6 +22,7 @@
     along with RooTelegram. If not, see <http://www.gnu.org/licenses/>.
 */
 import QtQuick 2.6
+import QtMultimedia 5.6
 import Sailfish.Silica 1.0
 import QtGraphicalEffects 1.0
 import Sailfish.Pickers 1.0
@@ -36,7 +37,10 @@ import "../js/albumlayout.js" as AlbumLayout
 Page {
     id: chatPage
     allowedOrientations: Orientation.All
-    backNavigation: !stickerPickerLoader.active
+    // Uno swipe durante la registrazione o l'anteprima di un videomessaggio lo butterebbe via.
+    readonly property bool recordingMessage: videoNoteOverlay.visible || messageRecorder.recording
+    backNavigation: !stickerPickerLoader.active && !recordingMessage
+    forwardNavigation: _belowTop && !recordingMessage
 
     // Tema Neon (cyberpunk) vs Silica base. In Silica niente glow/corsivo/sfondo neon.
     readonly property bool neon: appSettings.useNeonTheme
@@ -551,24 +555,34 @@ Page {
     property bool liveLocationWaitingFix: false
 
     function startBatchDelete(messages) {
-        var ids = Functions.getMessagesArrayIds(messages);
+        startBatchDeleteIds(Functions.getMessagesArrayIds(messages));
+    }
+
+    // Vale anche per il singolo messaggio e l'album (menu di MessageListViewItem).
+    function startBatchDeleteIds(messageIds) {
         var remaining = {};
-        var idNums = [];
-        for (var i = 0; i < messages.length; i++) {
-            remaining[messages[i].id] = true;
-            idNums.push(messages[i].id);
+        var ids = [];
+        for (var i = 0; i < messageIds.length; i++) {
+            var id = messageIds[i].toString();
+            if (!remaining[id]) {
+                remaining[id] = true;
+                ids.push(id);
+            }
+        }
+        if (ids.length === 0) {
+            return;
         }
         pendingBatchDelete = {
             "chatId": chatInformation.id,
             "ids": ids,
             "count": ids.length,
             "remaining": remaining,
-            "pending": messages.length,
+            "pending": ids.length,
             "allForAll": true,
             "allForSelf": true
         };
-        for (var j = 0; j < idNums.length; j++) {
-            tdLibWrapper.getMessageProperties(chatInformation.id, idNums[j]);
+        for (var j = 0; j < ids.length; j++) {
+            tdLibWrapper.getMessageProperties(chatInformation.id, ids[j]);
         }
     }
 
@@ -976,7 +990,6 @@ Page {
         attachmentPreviewRow.isVideo = false;
         attachmentPreviewRow.isAnimation = false;
         attachmentPreviewRow.isDocument = false;
-        attachmentPreviewRow.isVoiceNote = false;
         attachmentPreviewRow.isLocation = false;
         attachmentPreviewRow.fileProperties = null;
         attachmentPreviewRow.locationData = null;
@@ -996,7 +1009,6 @@ Page {
                 || attachmentPreviewRow.isDocument
                 || attachmentPreviewRow.isVideo
                 || attachmentPreviewRow.isAnimation
-                || attachmentPreviewRow.isVoiceNote
                 || attachmentPreviewRow.isLocation;
         // Manteniamo il bottone sempre enabled per intercettare il long-press
         // (apertura ScheduleMessageDialog per gestire scheduled esistenti),
@@ -1004,6 +1016,67 @@ Page {
         newMessageSendButton.enabled = true;
         newMessageSendButton.opacity = hasContent ? 1.0 : 0.4;
         newMessageSendButton.hasContent = hasContent;
+    }
+
+    // Citazione nativa (#2): se l'utente ha quotato una porzione, la passa al wrapper come
+    // stato one-shot, iniettato nel prossimo inputMessageReplyToMessage (qualunque tipo di
+    // messaggio). Altrimenti azzera eventuali residui.
+    function prepareReplyQuote() {
+        if (newMessageColumn.replyToMessageId !== "0" && newMessageColumn.replyQuoteText.length > 0) {
+            tdLibWrapper.setPendingReplyQuote(newMessageColumn.replyQuoteText, newMessageColumn.replyQuotePosition);
+        } else {
+            tdLibWrapper.setPendingReplyQuote("", -1);
+        }
+    }
+
+    // Videomessaggio: si sceglie la fotocamera (frontali per prime) e la registrazione parte.
+    function chooseVideoNoteCamera() {
+        if (!appSettings.isPermissionGranted("camera")) {
+            appNotification.show(qsTr("Camera is turned off in RooTelegram settings."));
+            return;
+        }
+        if (!appSettings.isPermissionGranted("microphone")) {
+            appNotification.show(qsTr("Microphone is turned off in RooTelegram settings."));
+            return;
+        }
+        var cameras = QtMultimedia.availableCameras;
+        if (cameras.length === 0) {
+            // Qt riempie l'elenco solo dopo che e' esistito un oggetto Camera.
+            var probe = cameraProbeComponent.createObject(chatPage);
+            cameras = QtMultimedia.availableCameras;
+            probe.destroy();
+        }
+        var sorted = [];
+        var i;
+        for (i = 0; i < cameras.length; i++) {
+            if (cameras[i].position === Camera.FrontFace) sorted.push(cameras[i]);
+        }
+        for (i = 0; i < cameras.length; i++) {
+            if (cameras[i].position !== Camera.FrontFace) sorted.push(cameras[i]);
+        }
+        if (sorted.length === 0) {
+            //: Videomessaggio: il telefono non ha fotocamere utilizzabili
+            appNotification.show(qsTr("No camera available."));
+            return;
+        }
+        if (newMessageTextField.focus) {
+            newMessageTextField.focus = false;
+        }
+        if (sorted.length === 1) {
+            videoNoteOverlay.open(sorted[0]);
+            return;
+        }
+        var fronts = 0, backs = 0;
+        messageNeonMenu.open(sorted.map(function(camera) {
+            var isFront = camera.position === Camera.FrontFace;
+            var number = isFront ? ++fronts : ++backs;
+            //: Scelta della fotocamera per un videomessaggio
+            var name = isFront ? qsTr("Front camera") : qsTr("Rear camera");
+            return {
+                text: number > 1 ? name + " " + number : name,
+                callback: function() { videoNoteOverlay.open(camera); }
+            };
+        }));
     }
 
     function sendMessage(sendDate) {
@@ -1052,15 +1125,7 @@ Page {
                 tdLibWrapper.editMessageText(chatInformation.id, newMessageColumn.editMessageId, composerText());
             }
         } else {
-            // Citazione nativa (#2): se l'utente ha quotato una porzione, la passa
-            // al wrapper come stato one-shot, iniettato nel prossimo
-            // inputMessageReplyToMessage (qualunque tipo di messaggio). Altrimenti
-            // azzera eventuali residui.
-            if (newMessageColumn.replyToMessageId !== "0" && newMessageColumn.replyQuoteText.length > 0) {
-                tdLibWrapper.setPendingReplyQuote(newMessageColumn.replyQuoteText, newMessageColumn.replyQuotePosition);
-            } else {
-                tdLibWrapper.setPendingReplyQuote("", -1);
-            }
+            prepareReplyQuote();
             if (attachmentPreviewRow.visible) {
                 if (attachmentPreviewRow.isPicture) {
                     if (attachmentPreviewRow.imagePaths && attachmentPreviewRow.imagePaths.length > 1) {
@@ -1128,9 +1193,6 @@ Page {
                 }
                 if (attachmentPreviewRow.isDocument) {
                     tdLibWrapper.sendDocumentMessage(chatInformation.id, attachmentPreviewRow.fileProperties.filePath, composerText(), newMessageColumn.replyToMessageId);
-                }
-                if (attachmentPreviewRow.isVoiceNote) {
-                    tdLibWrapper.sendVoiceNoteMessage(chatInformation.id, rootelegramUtils.voiceNotePath(), composerText(), newMessageColumn.replyToMessageId);
                 }
                 if (attachmentPreviewRow.isLocation) {
                     tdLibWrapper.sendLocationMessage(chatInformation.id, attachmentPreviewRow.locationData.latitude, attachmentPreviewRow.locationData.longitude, attachmentPreviewRow.locationData.horizontalAccuracy, newMessageColumn.replyToMessageId);
@@ -2852,6 +2914,9 @@ Page {
 
         SilicaFlickable {
             id: chatContainer
+            // Sotto il videomessaggio la chat e' coperta, e la finestra si ridisegna a ogni
+            // fotogramma: a opacita' 0 la chat non viene disegnata inutilmente.
+            opacity: videoNoteOverlay.visible ? 0 : 1
 
             onContentYChanged: {
                 // For some strange reason contentY sometimes is > 0 which doesn't make sense without a PushUpMenu (?)
@@ -2872,7 +2937,7 @@ Page {
                 // con se' stessi) nascondere il menu INTERO portava via anche la
                 // ricerca, che li' serve piu' che altrove. La guardia sta ora sulle
                 // singole voci che in quella chat non hanno senso.
-                visible: !stickerPickerLoader.active && !voiceNoteOverlayLoader.active && !messageOverlayLoader.active && !stickerSetOverlayLoader.active
+                visible: !stickerPickerLoader.active && !messageOverlayLoader.active && !stickerSetOverlayLoader.active
 
                 // 4.1 #2: «Traduci», come nel menu della chat di Telegram per Android. Serve a
                 // far tornare la barra dopo «Nascondi» (che la spegne sul server) e a tradurre
@@ -3335,7 +3400,7 @@ Page {
                         id: chatView
 
                         visible: !blurred
-                        property bool blurred: messageOverlayLoader.item || stickerPickerLoader.item || voiceNoteOverlayLoader.item || inlineQuery.hasOverlay || stickerSetOverlayLoader.item
+                        property bool blurred: messageOverlayLoader.item || stickerPickerLoader.item || inlineQuery.hasOverlay || stickerSetOverlayLoader.item
 
                         anchors.fill: parent
                         opacity: chatPage.loading ? 0 : 1
@@ -3591,6 +3656,7 @@ Page {
                                 MessageListViewItem {
                                     precalculatedValues: chatView.precalculatedValues
                                     neonMenu: (chatPage.neon || chatPage.barbara) ? messageNeonMenu : null
+                                    reactionPopup: messageReactionPopup
                                     chatId: chatModel.chatId
                                     myMessage: model.display
                                     messageId: model.message_id
@@ -3755,20 +3821,6 @@ Page {
                                 onRequestClose: {
                                     messageOverlayLoader.active = false;
                                 }
-                            }
-                        }
-                    }
-
-                    Loader {
-                        id: voiceNoteOverlayLoader
-                        active: false
-                        asynchronous: true
-                        width: parent.width
-                        height: active ? parent.height : 0
-                        source: "../components/VoiceNoteOverlay.qml"
-                        onActiveChanged: {
-                            if (!active) {
-                                rootelegramUtils.stopRecordingVoiceNote();
                             }
                         }
                     }
@@ -4431,27 +4483,6 @@ Page {
                                 }
                             }
                             AttachMenuButton {
-                                visible: chatPage.hasSendPrivilege("can_send_voice_notes")
-                                //: Menu allegati: messaggio vocale
-                                attachLabel: qsTr("Voice")
-                                icon.source: "image://theme/icon-m-mic"
-                                icon.sourceSize {
-                                    width: Theme.iconSizeMedium
-                                    height: Theme.iconSizeMedium
-                                }
-                                highlighted: down || voiceNoteOverlayLoader.active
-                                onClicked: {
-                                    if (!appSettings.isPermissionGranted("microphone")) {
-                                        appNotification.show(qsTr("Microphone is turned off in RooTelegram settings."));
-                                        return;
-                                    }
-                                    voiceNoteOverlayLoader.active = !voiceNoteOverlayLoader.active;
-                                    stickerPickerLoader.active = false;
-                                    newMessageColumn.quickEmojiPickerVisible = false;
-                                    newMessageColumn.quickPremiumEmojiPickerVisible = false;
-                                }
-                            }
-                            AttachMenuButton {
                                 // Invia un contatto dalla rubrica di Sailfish (#7B).
                                 visible: chatPage.composerIsEmpty
                                 //: Menu allegati: contatto della rubrica
@@ -4504,7 +4535,6 @@ Page {
                                     }
                                     newMessageColumn.quickStickerPickerVisible = !newMessageColumn.quickStickerPickerVisible;
                                     stickerPickerLoader.active = false;
-                                    voiceNoteOverlayLoader.active = false;
                                     newMessageColumn.quickEmojiPickerVisible = false;
                                     newMessageColumn.quickPremiumEmojiPickerVisible = false;
                                     newMessageColumn.quickGifPickerVisible = false;
@@ -4525,7 +4555,6 @@ Page {
                                         newMessageColumn.resolveGifBot();
                                     }
                                     stickerPickerLoader.active = false;
-                                    voiceNoteOverlayLoader.active = false;
                                     newMessageColumn.quickStickerPickerVisible = false;
                                     newMessageColumn.quickEmojiPickerVisible = false;
                                     newMessageColumn.quickPremiumEmojiPickerVisible = false;
@@ -4556,7 +4585,6 @@ Page {
                                     newMessageColumn.quickStickerPickerVisible = false;
                                     newMessageColumn.quickGifPickerVisible = false;
                                     stickerPickerLoader.active = false;
-                                    voiceNoteOverlayLoader.active = false;
                                 }
                             }
                             AttachMenuButton {
@@ -4582,7 +4610,6 @@ Page {
                                     }
                                     newMessageColumn.quickPremiumEmojiPickerVisible = !newMessageColumn.quickPremiumEmojiPickerVisible;
                                     stickerPickerLoader.active = false;
-                                    voiceNoteOverlayLoader.active = false;
                                     newMessageColumn.quickEmojiPickerVisible = false;
                                     newMessageColumn.quickStickerPickerVisible = false;
                                     newMessageColumn.quickGifPickerVisible = false;
@@ -5041,7 +5068,7 @@ Page {
                         // isLocation incluso: la barra deve comparire SUBITO con
                         // "ottengo posizione…", non solo quando arriva il fix GPS
                         // (locationData si popola dopo, all'arrivo della posizione).
-                        visible: (!!locationData || isLocation || !!fileProperties || isVoiceNote) && !inlineQuery.userNameIsValid
+                        visible: (!!locationData || isLocation || !!fileProperties) && !inlineQuery.userNameIsValid
                         spacing: Theme.paddingMedium
                         width: parent.width
                         layoutDirection: Qt.RightToLeft
@@ -5051,7 +5078,6 @@ Page {
                         property bool isVideo: false;
                         property bool isAnimation: false;
                         property bool isDocument: false;
-                        property bool isVoiceNote: false;
                         property bool isLocation: false;
                         property var locationData: null;
                         property var geocodedAddress: qsTr("Unknown address")
@@ -5198,7 +5224,7 @@ Page {
                         Label {
                             id: attachmentPreviewText
                             font.pixelSize: Theme.fontSizeSmall
-                            text: ( attachmentPreviewRow.isVoiceNote || attachmentPreviewRow.isLocation ) ? attachmentPreviewRow.attachmentDescription : ( !!attachmentPreviewRow.fileProperties ? attachmentPreviewRow.fileProperties.fileName || "" : "" );
+                            text: attachmentPreviewRow.isLocation ? attachmentPreviewRow.attachmentDescription : ( !!attachmentPreviewRow.fileProperties ? attachmentPreviewRow.fileProperties.fileName || "" : "" );
                             anchors.verticalCenter: parent.verticalCenter
 
                             width: parent.width - removeAttachmentsIconButton.width - Theme.paddingMedium
@@ -5206,7 +5232,7 @@ Page {
                             wrapMode: Text.Wrap
                             truncationMode: TruncationMode.Fade
                             color: Theme.secondaryColor
-                            visible: attachmentPreviewRow.isDocument || attachmentPreviewRow.isVoiceNote || attachmentPreviewRow.isLocation
+                            visible: attachmentPreviewRow.isDocument || attachmentPreviewRow.isLocation
                         }
                     }
 
@@ -5651,7 +5677,7 @@ Page {
                                 x: Theme.paddingSmall / 2
                                 y: classicGlobeButton.height - newMessageRow.height + Theme.paddingSmall / 2
                                 width: newMessageRow.width - x - Theme.paddingSmall
-                                       - (newMessageSendButton.visible ? newMessageSendButton.width : 0)
+                                       - (newMessageSendButton.visible ? newMessageSendButton.width : 0) - (messageRecorder.visible ? messageRecorder.width : 0)
                                 height: newMessageRow.height - Theme.paddingSmall
                                 radius: Math.min(height / 2, Theme.itemSizeSmall / 2)
                                 color: BarbaraTheme.panel
@@ -5677,7 +5703,7 @@ Page {
 
                         TextArea {
                             id: newMessageTextField
-                            width: parent.width - classicGlobeButton.width - (botKeyboardToggleButton.visible ? botKeyboardToggleButton.width : 0) - (attachmentIconButton.visible ? attachmentIconButton.width : 0) - (newMessageSendButton.visible ? newMessageSendButton.width : 0) - (cancelInlineQueryButton.visible ? cancelInlineQueryButton.width : 0)
+                            width: parent.width - classicGlobeButton.width - (botKeyboardToggleButton.visible ? botKeyboardToggleButton.width : 0) - (attachmentIconButton.visible ? attachmentIconButton.width : 0) - (newMessageSendButton.visible ? newMessageSendButton.width : 0) - (messageRecorder.visible ? messageRecorder.width : 0) - (cancelInlineQueryButton.visible ? cancelInlineQueryButton.width : 0)
                             height: Math.min(chatContainer.height / 3, implicitHeight)
                             anchors.verticalCenter: parent.verticalCenter
                             font.pixelSize: Theme.fontSizeSmall
@@ -5769,7 +5795,6 @@ Page {
                                 if (attachmentOptionsFlickable.isNeeded) {
                                     attachmentOptionsFlickable.isNeeded = false;
                                     stickerPickerLoader.active = false;
-                                    voiceNoteOverlayLoader.active = false;
                                     newMessageColumn.quickEmojiPickerVisible = false;
                                     newMessageColumn.quickPremiumEmojiPickerVisible = false;
                                     newMessageColumn.quickStickerPickerVisible = false;
@@ -5819,7 +5844,8 @@ Page {
                                 sourceSize: Qt.size(width, height)
                                 color: "#ffffff"
                             }
-                            visible: !inlineQuery.userNameIsValid && (!appSettings.sendByEnter || attachmentPreviewRow.visible)
+                            visible: !inlineQuery.userNameIsValid && !messageRecorder.visible
+                                     && (!appSettings.sendByEnter || attachmentPreviewRow.visible)
                             enabled: true
                             opacity: 0.4
                             property bool hasContent: false
@@ -5847,6 +5873,25 @@ Page {
                                     }
                                 });
                             }
+                        }
+
+                        // Composer vuoto: microfono o videocamera al posto della freccia.
+                        MessageRecorder {
+                            id: messageRecorder
+                            composerRow: newMessageRow
+                            anchors.bottom: parent.bottom
+                            canVoice: chatPage.hasSendPrivilege("can_send_voice_notes")
+                            canVideo: chatPage.hasSendPrivilege("can_send_video_notes")
+                            visible: (canVoice || canVideo) && !newMessageSendButton.hasContent
+                                     && !attachmentPreviewRow.visible && !inlineQuery.userNameIsValid
+                                     && newMessageColumn.editMessageId === "0"
+                            onRecordingAction: tdLibWrapper.sendChatAction(chatInformation.id, "chatActionRecordingVoiceNote")
+                            onVoiceRecorded: {
+                                chatPage.prepareReplyQuote();
+                                tdLibWrapper.sendVoiceNoteMessage(chatInformation.id, path, "", newMessageColumn.replyToMessageId, duration);
+                                newMessageInReplyToRow.inReplyToMessage = null;
+                            }
+                            onCameraRequested: chatPage.chooseVideoNoteCamera()
                         }
 
                         Item {
@@ -6268,6 +6313,31 @@ Page {
     // Menù neon a comparsa per il long-press sui messaggi (sostituisce il ContextMenu Silica).
     NeonMenuOverlay {
         id: messageNeonMenu
+    }
+
+    Component {
+        id: cameraProbeComponent
+        Camera { cameraState: Camera.UnloadedState }   // non accende nulla
+    }
+
+    VideoNoteOverlay {
+        id: videoNoteOverlay
+        onRecordingAction: tdLibWrapper.sendChatAction(chatInformation.id, "chatActionRecordingVideoNote")
+        onSendRequested: {
+            chatPage.prepareReplyQuote();
+            tdLibWrapper.sendVideoNoteMessage(chatInformation.id, path, newMessageColumn.replyToMessageId, duration, 384,
+                                              videoTranscoder.videoNoteThumbnailPath(path));
+            newMessageInReplyToRow.inReplyToMessage = null;
+        }
+    }
+
+    // Reazioni: fumetto di emoji accanto al punto toccato sul messaggio.
+    ReactionPopup {
+        id: messageReactionPopup
+        Connections {
+            target: chatPage
+            onResetElements: messageReactionPopup.close()
+        }
     }
 
     // 4.1 #6: Editor IA (Traduci / Stile / Correggi) sul testo del composer.

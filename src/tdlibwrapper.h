@@ -248,7 +248,9 @@ public:
     Q_INVOKABLE void sendVideoMessage(qlonglong chatId, const QString &filePath, const QString &message, qlonglong replyToMessageId = 0, int duration = 0, int width = 0, int height = 0, const QString &thumbnailPath = QString(), int thumbnailWidth = 0, int thumbnailHeight = 0);
     Q_INVOKABLE void sendDocumentMessage(qlonglong chatId, const QString &filePath, const QString &message, qlonglong replyToMessageId = 0);
     Q_INVOKABLE void sendAnimationMessage(qlonglong chatId, const QString &filePath, const QString &message, qlonglong replyToMessageId = 0, int duration = 0, int width = 0, int height = 0);
-    Q_INVOKABLE void sendVoiceNoteMessage(qlonglong chatId, const QString &filePath, const QString &message, qlonglong replyToMessageId = 0);
+    Q_INVOKABLE void sendVoiceNoteMessage(qlonglong chatId, const QString &filePath, const QString &message, qlonglong replyToMessageId = 0, int duration = 0);
+    // Videomessaggio tondo: video quadrato di lato length, con la sua anteprima JPEG.
+    Q_INVOKABLE void sendVideoNoteMessage(qlonglong chatId, const QString &filePath, qlonglong replyToMessageId, int duration, int length, const QString &thumbnailPath);
     Q_INVOKABLE void sendLocationMessage(qlonglong chatId, double latitude, double longitude, double horizontalAccuracy, qlonglong replyToMessageId = 0);
     // Live location: come sendLocationMessage ma con live_period > 0 (durata in
     // secondi, 60..86400). editLiveLocationMessage aggiorna la posizione del
@@ -374,6 +376,7 @@ public:
     Q_INVOKABLE void getPageSource(const QString &address);
     Q_INVOKABLE void addMessageReaction(qlonglong chatId, qlonglong messageId, const QString &reaction);
     Q_INVOKABLE void removeMessageReaction(qlonglong chatId, qlonglong messageId, const QString &reaction);
+    Q_INVOKABLE void setCustomEmojiReaction(qlonglong chatId, qlonglong messageId, const QString &customEmojiId, bool add);
     Q_INVOKABLE void setNetworkType(NetworkType networkType);
     Q_INVOKABLE void setInactiveSessionTtl(int days);
 

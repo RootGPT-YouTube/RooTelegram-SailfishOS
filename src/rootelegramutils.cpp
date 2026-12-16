@@ -34,6 +34,7 @@
 #include <QUrl>
 #include <QUrlQuery>
 #include <QDateTime>
+#include <QTimer>
 #include <QGeoCoordinate>
 #include <QGeoLocation>
 #include <QImage>
@@ -382,19 +383,42 @@ void RooTelegramUtils::stopRecordingVoiceNote()
     this->audioRecorder.stop();
 }
 
-QString RooTelegramUtils::newCameraCapturePath()
+QString RooTelegramUtils::newCapturePath(const QString &prefix, const QString &suffix)
 {
     const QString dirPath = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + "/camera";
     QDir dir(dirPath);
     dir.mkpath(".");
-    // Gli scatti vecchi di piu' di un giorno sono gia' stati inviati (o scartati).
+    // Gli scatti e i video vecchi di piu' di un giorno sono gia' stati inviati (o scartati).
     const QDateTime limit = QDateTime::currentDateTime().addDays(-1);
-    for (const QFileInfo &info : dir.entryInfoList(QStringList() << "IMG_*.jpg", QDir::Files)) {
+    for (const QFileInfo &info : dir.entryInfoList(QStringList() << "IMG_*.jpg" << "VID_*.mp4" << "VN_*", QDir::Files)) {
         if (info.lastModified() < limit) {
             QFile::remove(info.absoluteFilePath());
         }
     }
-    return dirPath + "/IMG_" + QDateTime::currentDateTime().toString("yyyyMMdd_HHmmss_zzz") + ".jpg";
+    return dirPath + "/" + prefix + QDateTime::currentDateTime().toString("yyyyMMdd_HHmmss_zzz") + suffix;
+}
+
+QString RooTelegramUtils::newCameraCapturePath()
+{
+    return this->newCapturePath("IMG_", ".jpg");
+}
+
+QString RooTelegramUtils::newVideoCapturePath()
+{
+    return this->newCapturePath("VID_", ".mp4");
+}
+
+void RooTelegramUtils::discardRecordingLater(const QString &path)
+{
+    const QString cleanPath = QDir::cleanPath(path);
+    const QString cameraPath = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + "/camera/";
+    if (!cleanPath.startsWith(cameraPath) && !cleanPath.startsWith(this->getTemporaryDirectoryPath() + "/voicenote-")) {
+        return;
+    }
+    QTimer::singleShot(3000, this, [cleanPath]() {
+        QFile::remove(cleanPath);
+        QFile::remove(cleanPath + ".jpg"); // anteprima del videomessaggio
+    });
 }
 
 bool RooTelegramUtils::mirrorCameraCapture(const QString &path)
