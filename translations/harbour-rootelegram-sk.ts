@@ -3375,6 +3375,11 @@ Môžete ju odstrániť zo svojho zoznamu. Toto odstránenie je iba lokálne: ni
 <context>
     <name>MessageRecorder</name>
     <message>
+        <source>The last part of the recording couldn&apos;t be added.</source>
+        <extracomment>Vocale ripreso dopo una pausa: la parte nuova non si e&apos; potuta unire</extracomment>
+        <translation>Poslednú časť nahrávky sa nepodarilo pridať.</translation>
+    </message>
+    <message>
         <source>Hold to record, release to send</source>
         <extracomment>Un tocco troppo breve sul microfono del composer</extracomment>
         <translation>Podržaním nahrávate, uvoľnením odošlete</translation>

@@ -3355,6 +3355,11 @@ Nachrichten</numerusform>
 <context>
     <name>MessageRecorder</name>
     <message>
+        <source>The last part of the recording couldn&apos;t be added.</source>
+        <extracomment>Vocale ripreso dopo una pausa: la parte nuova non si e&apos; potuta unire</extracomment>
+        <translation>Der letzte Teil der Aufnahme konnte nicht angefügt werden.</translation>
+    </message>
+    <message>
         <source>Hold to record, release to send</source>
         <extracomment>Un tocco troppo breve sul microfono del composer</extracomment>
         <translation>Zum Aufnehmen halten, zum Senden loslassen</translation>

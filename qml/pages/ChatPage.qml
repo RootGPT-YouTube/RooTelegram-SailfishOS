@@ -37,8 +37,8 @@ import "../js/albumlayout.js" as AlbumLayout
 Page {
     id: chatPage
     allowedOrientations: Orientation.All
-    // Uno swipe durante la registrazione o l'anteprima di un videomessaggio lo butterebbe via.
-    readonly property bool recordingMessage: videoNoteOverlay.visible || messageRecorder.recording
+    // Uno swipe durante la registrazione o l'ascolto di un vocale o videomessaggio lo butterebbe via.
+    readonly property bool recordingMessage: videoNoteOverlay.visible || (messageRecorder.visible && messageRecorder.phase !== "")
     backNavigation: !stickerPickerLoader.active && !recordingMessage
     forwardNavigation: _belowTop && !recordingMessage
 

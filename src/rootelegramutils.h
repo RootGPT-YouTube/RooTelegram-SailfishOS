@@ -49,6 +49,9 @@ public:
     Q_INVOKABLE void startRecordingVoiceNote();
     Q_INVOKABLE void stopRecordingVoiceNote();
     Q_INVOKABLE QString voiceNotePath();
+    // Registrazione ripresa: accoda lo spezzone al vocale gia' registrato (che cambia
+    // solo se l'unione riesce).
+    Q_INVOKABLE bool appendVoiceNote(const QString &path, const QString &segmentPath);
     // 4.1 #5: dove la fotocamera dell'app salva lo scatto da inviare (cache dell'app,
     // mai la home). Toglie gli scatti di sessioni precedenti.
     Q_INVOKABLE QString newCameraCapturePath();

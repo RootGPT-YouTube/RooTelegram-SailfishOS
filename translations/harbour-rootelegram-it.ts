@@ -3353,6 +3353,11 @@ Puoi rimuoverlo dalla tua lista. Questa rimozione è solo locale: non elimina nu
 <context>
     <name>MessageRecorder</name>
     <message>
+        <source>The last part of the recording couldn&apos;t be added.</source>
+        <extracomment>Vocale ripreso dopo una pausa: la parte nuova non si e&apos; potuta unire</extracomment>
+        <translation>Non è stato possibile aggiungere l&apos;ultima parte della registrazione.</translation>
+    </message>
+    <message>
         <source>Hold to record, release to send</source>
         <extracomment>Un tocco troppo breve sul microfono del composer</extracomment>
         <translation>Tieni premuto per registrare, rilascia per inviare</translation>

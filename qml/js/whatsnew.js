@@ -13,28 +13,16 @@
 // getter qui sotto, con FALLBACK a "en" se quella lingua non è presente.
 // Scrivi almeno "it" + "en"; le altre lingue sono opzionali (mostrano "en").
 
-var version = "4.2";
+var version = "4.2.1";
 
 var changelogByLang = {
     "it": [
-        "Videomessaggi: con la casella di testo vuota, al posto della freccia c'è il microfono; un tocco lo cambia in videocamera. Tienila premuta, scegli la fotocamera e il video parte: poi puoi rivederlo, inviarlo o buttarlo. Se esce storto, il tasto di rotazione lo raddrizza e ricorda la scelta.",
-        "Vocali più rapidi: tieni premuto il microfono per registrare e rilascia per inviare. Scorri a sinistra per annullare, verso l'alto per togliere il dito e continuare. La voce «Vocale» non è più tra gli allegati.",
-        "Reazioni con un tocco: toccando un messaggio ricevuto compare un fumetto di emoji accanto al dito. La freccia le mostra tutte e, con Telegram Premium, anche i tuoi pacchetti di emoji.",
-        "Le reazioni con emoji premium ora si vedono sotto i messaggi.",
-        "Il menu di un messaggio si apre tenendo premuto ovunque: su GIF, video, foto e anche nello spazio accanto ai messaggi brevi.",
-        "I video partono e vanno in pausa con un tocco sull'anteprima.",
-        "Corretto: «Elimina per tutti» ed «Elimina solo per me» non cancellavano il messaggio.",
-        "Per programmare un messaggio scrivilo e poi tieni premuta la freccia di invio."
+        "Riascolta i messaggi vocali prima di inviarli: mentre registri, scorri in alto fino al lucchetto e premi Stop. Puoi ascoltare il messaggio, spostarti in un punto qualsiasi, inviarlo o buttarlo.",
+        "Non avevi finito? Il microfono rosso riprende la registrazione da dove eri rimasto, tutte le volte che vuoi: parte un unico vocale."
     ],
     "en": [
-        "Video messages: when the text field is empty, the arrow becomes a microphone; a tap turns it into a camera. Hold it, choose the camera and recording starts: then you can watch it, send it or discard it. If it comes out sideways, the rotate button fixes it and remembers your choice.",
-        "Quicker voice messages: hold the microphone to record and release to send. Slide left to cancel, slide up to lift your finger and keep recording. «Voice» is no longer among the attachments.",
-        "Reactions with one tap: tapping a message you received shows an emoji bubble next to your finger. The arrow shows them all and, with Telegram Premium, your own emoji packs too.",
-        "Reactions with premium emoji are now visible below messages.",
-        "The message menu opens by holding anywhere: on GIFs, videos, photos and even in the space next to short messages.",
-        "Videos play and pause with a tap on the preview.",
-        "Fixed: «Delete for everyone» and «Delete for me» did not delete the message.",
-        "To schedule a message, write it and then hold the send arrow."
+        "Listen to your voice messages before sending them: while recording, slide up to the lock and press Stop. You can listen to the message, jump to any point, send it or discard it.",
+        "Not finished? The red microphone resumes recording where you left off, as many times as you like: a single voice message is sent."
     ]
 };
 

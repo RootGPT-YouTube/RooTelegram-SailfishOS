@@ -23,6 +23,7 @@
 */
 
 #include "rootelegramutils.h"
+#include "oggopus.h"
 #include <QMap>
 #include <QVariant>
 #include <QAudioEncoderSettings>
@@ -31,6 +32,7 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
+#include <QSaveFile>
 #include <QUrl>
 #include <QUrlQuery>
 #include <QDateTime>
@@ -372,7 +374,7 @@ void RooTelegramUtils::startRecordingVoiceNote()
 {
     LOG("Start recording voice note...");
     QDateTime thisIsNow = QDateTime::currentDateTime();
-    this->audioRecorder.setOutputLocation(QUrl::fromLocalFile(this->getTemporaryDirectoryPath() + "/voicenote-" + thisIsNow.toString("yyyy-MM-dd-HH-mm-ss") + ".ogg"));
+    this->audioRecorder.setOutputLocation(QUrl::fromLocalFile(this->getTemporaryDirectoryPath() + "/voicenote-" + thisIsNow.toString("yyyy-MM-dd-HH-mm-ss-zzz") + ".ogg"));
     this->audioRecorder.setVolume(1);
     this->audioRecorder.record();
 }
@@ -438,6 +440,26 @@ bool RooTelegramUtils::mirrorCameraCapture(const QString &path)
         return false;
     }
     return true;
+}
+
+bool RooTelegramUtils::appendVoiceNote(const QString &path, const QString &segmentPath)
+{
+    QFile base(path);
+    QFile segment(segmentPath);
+    if (!base.open(QIODevice::ReadOnly) || !segment.open(QIODevice::ReadOnly)) {
+        WARN("appendVoiceNote: cannot read" << path << segmentPath);
+        return false;
+    }
+    std::string joined;
+    if (!OggOpus::append(base.readAll().toStdString(), segment.readAll().toStdString(), joined)) {
+        WARN("appendVoiceNote: not joinable" << base.size() << segment.size());
+        return false;
+    }
+    base.close();
+    QSaveFile output(path);
+    return output.open(QIODevice::WriteOnly)
+            && output.write(joined.data(), (qint64)joined.size()) == (qint64)joined.size()
+            && output.commit();
 }
 
 QString RooTelegramUtils::voiceNotePath()
