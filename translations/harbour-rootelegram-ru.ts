@@ -6870,6 +6870,11 @@ You can remove it from your list. This removal is local only: it does not delete
         <translation>Копировать ссылку</translation>
     </message>
     <message>
+        <source>Share link</source>
+        <extracomment>Menu che compare toccando un link in un messaggio</extracomment>
+        <translation>Поделиться ссылкой</translation>
+    </message>
+    <message>
         <source>Link copied to clipboard</source>
         <translation>Ссылка скопирована в буфер обмена</translation>
     </message>

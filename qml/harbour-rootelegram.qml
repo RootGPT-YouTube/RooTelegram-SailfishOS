@@ -444,7 +444,8 @@ ApplicationWindow
         return false;
     }
 
-    // Tocco su un link web in un messaggio: menu «Apri link» / «Copia link»
+    // Tocco su un link web in un messaggio: menu «Apri link» / «Copia link» /
+    // «Condividi link»
     // (richiesta di un utente: non c'era modo di copiare un link). Ci arriva da
     // Functions.handleLink, che e' il punto unico per tutti i link della app.
     NeonMenuOverlay {
@@ -460,8 +461,22 @@ ApplicationWindow
             { text: qsTr("Copy link"), callback: function() {
                 Clipboard.text = url;
                 appNotification.show(qsTr("Link copied to clipboard"));
-            } }
+            } },
+            //: Menu che compare toccando un link in un messaggio
+            { text: qsTr("Share link"), callback: function() { appWindow.shareLink(url); } }
         ]);
+    }
+
+    // «Condividi link»: finestra di condivisione di Sailfish (SMS, email, altre app e
+    // RooTelegram stesso, cioe' un'altra chat). L'indirizzo va in «status»: e' il campo
+    // che leggono i metodi di sistema per il tipo text/x-url.
+    ShareAction {
+        id: linkShareAction
+        mimeType: "text/x-url"
+    }
+    function shareLink(url) {
+        linkShareAction.resources = [ { "type": "text/x-url", "linkTitle": "", "status": url } ];
+        linkShareAction.trigger();
     }
 
     // «Apri link»: se RooTitanium e' installato lo usa sempre (scelta dell'utente:

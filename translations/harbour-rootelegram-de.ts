@@ -6826,6 +6826,11 @@ Nachrichten</numerusform>
         <translation>Link kopieren</translation>
     </message>
     <message>
+        <source>Share link</source>
+        <extracomment>Menu che compare toccando un link in un messaggio</extracomment>
+        <translation>Link teilen</translation>
+    </message>
+    <message>
         <source>Link copied to clipboard</source>
         <translation>Link in die Zwischenablage kopiert</translation>
     </message>

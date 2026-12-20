@@ -6824,6 +6824,11 @@ Vous pouvez le retirer de votre liste. Cette suppression est purement locale : e
         <translation>Copier le lien</translation>
     </message>
     <message>
+        <source>Share link</source>
+        <extracomment>Menu che compare toccando un link in un messaggio</extracomment>
+        <translation>Partager le lien</translation>
+    </message>
+    <message>
         <source>Link copied to clipboard</source>
         <translation>Lien copié dans le presse-papiers</translation>
     </message>

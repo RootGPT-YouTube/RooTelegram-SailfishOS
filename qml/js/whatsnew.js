@@ -13,16 +13,14 @@
 // getter qui sotto, con FALLBACK a "en" se quella lingua non è presente.
 // Scrivi almeno "it" + "en"; le altre lingue sono opzionali (mostrano "en").
 
-var version = "4.2.1";
+var version = "4.2.2";
 
 var changelogByLang = {
     "it": [
-        "Riascolta i messaggi vocali prima di inviarli: mentre registri, scorri in alto fino al lucchetto e premi Stop. Puoi ascoltare il messaggio, spostarti in un punto qualsiasi, inviarlo o buttarlo.",
-        "Non avevi finito? Il microfono rosso riprende la registrazione da dove eri rimasto, tutte le volte che vuoi: parte un unico vocale."
+        "Condividi i link: toccando un link a un sito web trovi anche «Condividi link». Puoi mandarlo a un'altra chat, per SMS o e-mail, come codice QR o a qualsiasi altra app che accetti i link."
     ],
     "en": [
-        "Listen to your voice messages before sending them: while recording, slide up to the lock and press Stop. You can listen to the message, jump to any point, send it or discard it.",
-        "Not finished? The red microphone resumes recording where you left off, as many times as you like: a single voice message is sent."
+        "Share links: tapping a web link now also offers «Share link». Send it to another chat, by SMS or e-mail, as a QR code or to any other app that accepts links."
     ]
 };
 

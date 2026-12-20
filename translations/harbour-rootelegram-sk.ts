@@ -6870,6 +6870,11 @@ Môžete ju odstrániť zo svojho zoznamu. Toto odstránenie je iba lokálne: ni
         <translation>Kopírovať odkaz</translation>
     </message>
     <message>
+        <source>Share link</source>
+        <extracomment>Menu che compare toccando un link in un messaggio</extracomment>
+        <translation>Zdieľať odkaz</translation>
+    </message>
+    <message>
         <source>Link copied to clipboard</source>
         <translation>Odkaz skopírovaný do schránky</translation>
     </message>

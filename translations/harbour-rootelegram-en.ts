@@ -6826,6 +6826,11 @@ messages</numerusform>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Share link</source>
+        <extracomment>Menu che compare toccando un link in un messaggio</extracomment>
+        <translation>Share link</translation>
+    </message>
+    <message>
         <source>Link copied to clipboard</source>
         <translation type="unfinished"></translation>
     </message>

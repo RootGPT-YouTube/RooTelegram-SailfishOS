@@ -6870,6 +6870,11 @@ Możesz usunąć ją ze swojej listy. To usunięcie jest tylko lokalne: nie usuw
         <translation>Kopiuj link</translation>
     </message>
     <message>
+        <source>Share link</source>
+        <extracomment>Menu che compare toccando un link in un messaggio</extracomment>
+        <translation>Udostępnij link</translation>
+    </message>
+    <message>
         <source>Link copied to clipboard</source>
         <translation>Link skopiowany do schowka</translation>
     </message>

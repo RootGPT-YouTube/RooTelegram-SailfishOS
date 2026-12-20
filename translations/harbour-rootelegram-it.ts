@@ -6824,6 +6824,11 @@ Puoi rimuoverlo dalla tua lista. Questa rimozione è solo locale: non elimina nu
         <translation>Copia link</translation>
     </message>
     <message>
+        <source>Share link</source>
+        <extracomment>Menu che compare toccando un link in un messaggio</extracomment>
+        <translation>Condividi link</translation>
+    </message>
+    <message>
         <source>Link copied to clipboard</source>
         <translation>Link copiato negli appunti</translation>
     </message>
