@@ -10,6 +10,9 @@
 # sfumato (gradients) o sfocato (boxblur), con zoom/spostamento (crop/scale/overlay/pad),
 # taglio (trim/atrim) e rotazioni (transpose/hflip/vflip).
 #
+# Sorgenti: ffmpeg 7.0.2 ufficiale + x264 al commit b35605ac (archivio «x264-stable»),
+# copie identiche nella release GitHub «ffmpeg-7.0.2-sources»; SHA256 controllati.
+#
 # Output: ffmpeg/<arch>/bin/ffmpeg (vendorizzato nel repo, ~5.5MB, dipende solo
 #         da libc/libm/libpthread). Build nella Sailfish SDK via `sfdk build-shell`.
 #
@@ -33,14 +36,25 @@ esac
 SFDK="${SFDK:-$HOME/SailfishOS/bin/sfdk}"
 PROJ="$(cd "$(dirname "$0")/.." && pwd)"
 B="$PROJ/_ffmpeg_build/$ARCH"
-X264_URL='https://code.videolan.org/videolan/x264/-/archive/stable/x264-stable.tar.bz2'
+# Sorgenti ESATTI dei binari in ffmpeg/<arch>/bin (GPL: il sorgente corrispondente
+# deve essere disponibile). x264 non si prende dal ramo «stable», che cambia nel
+# tempo, ma dall'archivio usato davvero (commit b35605ac, build 165), pubblicato
+# insieme a ffmpeg nella release GitHub «ffmpeg-7.0.2-sources» di questo progetto.
+X264_COMMIT="b35605ace3ddf7c1a5d67a2eb553f034aef41d55"
+SOURCES_URL="https://github.com/RootGPT-YouTube/RooTelegram-SailfishOS/releases/download/ffmpeg-7.0.2-sources"
+X264_URL="$SOURCES_URL/x264-stable-${X264_COMMIT:0:8}.tar.bz2"
+X264_SHA256="740126cb48549ca4e2f09b4ae13beed592d5b54744044e38f28662fd96d0ba56"
 FFMPEG_VER="7.0.2"
 FFMPEG_URL="https://ffmpeg.org/releases/ffmpeg-${FFMPEG_VER}.tar.xz"
+FFMPEG_SHA256="8646515b638a3ad303e23af6a3587734447cb8fc0a0c064ecdb8e95c4fd8b389"
 
 mkdir -p "$B"
 cd "$B"
 [ -f x264.tar.bz2 ]  || curl -fsSL -o x264.tar.bz2  "$X264_URL"
 [ -f ffmpeg.tar.xz ] || curl -fsSL -o ffmpeg.tar.xz "$FFMPEG_URL"
+# Gli archivi devono essere quelli dei binari pubblicati: altrimenti ci si ferma.
+echo "$X264_SHA256  x264.tar.bz2"   | sha256sum -c -
+echo "$FFMPEG_SHA256  ffmpeg.tar.xz" | sha256sum -c -
 rm -rf x264-stable "ffmpeg-${FFMPEG_VER}" x264-install
 tar xf x264.tar.bz2
 tar xf ffmpeg.tar.xz

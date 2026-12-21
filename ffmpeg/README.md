@@ -13,9 +13,11 @@ filtri: crop, scale, transpose, hflip, vflip, pad, overlay, boxblur, gradients,
 color, trim/atrim e pochi altri: l'elenco esatto e' in `scripts/build-ffmpeg.sh`). Dipende solo
 da libc/libm/libpthread. ~5.5MB.
 
-Per rigenerare il binario: `bash scripts/build-ffmpeg.sh [aarch64|armv7hl]`
+Per rigenerare il binario: `bash scripts/build-ffmpeg.sh [aarch64|armv7hl|i486]`
 (da eseguire con la Sailfish SDK installata; lo script scarica ffmpeg 7.0.2 e
-libx264 stable, li cross-compila via `sfdk build-shell` e copia il binario qui).
+libx264 al commit b35605ac — gli archivi esatti dei binari, pubblicati nella
+release GitHub «ffmpeg-7.0.2-sources» — ne controlla lo SHA256, li cross-compila
+via `sfdk build-shell` e copia il binario qui).
 Installato dal .pro in /usr/share/harbour-rootelegram/bin/ffmpeg.
 
 ## Licenza

@@ -92,21 +92,25 @@ DISTRIBUTION  : compiled into the RPM (excluded from this repo via .gitignore:
                 /rlottie/)
 
 --------------------------------------------------------------------------------
-COMPONENT     : FFmpeg (minimal static build, video normalization for stories)
+COMPONENT     : FFmpeg (minimal static build: story canvas, video notes, thumbnails, GIFs)
 VERSION       : 7.0.2
 LICENSE       : LGPL v2.1 or later — but this build is GPL v2 or later because
                 it is configured with --enable-gpl and linked against libx264
 SOURCE        : https://ffmpeg.org  —  https://ffmpeg.org/releases/ffmpeg-7.0.2.tar.xz
+                exact copy in the GitHub release «ffmpeg-7.0.2-sources» of this
+                repository
 RECIPE        : scripts/build-ffmpeg.sh
 LICENSE TEXT  : ffmpeg/LICENSE
 DISTRIBUTION  : binary committed at ffmpeg/<arch>/bin/ffmpeg
 
 --------------------------------------------------------------------------------
 COMPONENT     : libx264 (H.264 encoder, linked into the bundled FFmpeg binary)
-VERSION       : stable
+VERSION       : commit b35605ace3ddf7c1a5d67a2eb553f034aef41d55 (build 165,
+                «stable» branch)
 LICENSE       : GPL v2 or later
-SOURCE        : https://www.videolan.org/developers/x264.html
-                https://code.videolan.org/videolan/x264
+SOURCE        : the exact archive used (x264-stable-b35605ac.tar.bz2) is in the
+                GitHub release «ffmpeg-7.0.2-sources» of this repository
+                upstream: https://code.videolan.org/videolan/x264
 RECIPE        : scripts/build-ffmpeg.sh
 LICENSE TEXT  : ffmpeg/LICENSE
 

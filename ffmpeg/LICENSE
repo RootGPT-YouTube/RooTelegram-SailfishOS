@@ -2,9 +2,9 @@ RooTelegram — bundled FFmpeg binary: licensing
 ==============================================
 
 The `ffmpeg/<arch>/bin/ffmpeg` binary shipped with RooTelegram is a minimal,
-statically-linked build of FFmpeg 7.0.2 used to normalize landscape videos into
-9:16 720x1280 portrait clips before uploading them as Telegram stories (TDLib
-does not transcode and Telegram stories are portrait-only).
+statically-linked build of FFmpeg 7.0.2 used to compose Telegram stories on a
+9:16 720x1280 portrait canvas before uploading them (TDLib does not transcode and
+Telegram stories are portrait-only), and for video notes, JPEG thumbnails and GIFs.
 
 FFmpeg itself is licensed under the GNU Lesser General Public License (LGPL)
 version 2.1 or later. HOWEVER, this build is configured with `--enable-gpl` and
@@ -17,10 +17,19 @@ or later.
   - resulting binary ....... GPL v2 or later
 
 Corresponding source (as required by the GPL/LGPL):
-  - The exact build recipe (versions, configure flags) used to produce this
-    binary is in `scripts/build-ffmpeg.sh` in this repository.
-  - FFmpeg 7.0.2 source: https://ffmpeg.org/releases/ffmpeg-7.0.2.tar.xz
-  - libx264 (stable) source: https://code.videolan.org/videolan/x264
+  - The exact source archives used to build the binaries are published in the
+    same place as the binaries, in the GitHub release «ffmpeg-7.0.2-sources» of
+    this repository:
+      https://github.com/RootGPT-YouTube/RooTelegram-SailfishOS/releases/tag/ffmpeg-7.0.2-sources
+      - ffmpeg-7.0.2.tar.xz (identical to the official one)
+        sha256 8646515b638a3ad303e23af6a3587734447cb8fc0a0c064ecdb8e95c4fd8b389
+      - x264-stable-b35605ac.tar.bz2 = libx264 at commit
+        b35605ace3ddf7c1a5d67a2eb553f034aef41d55 (build 165)
+        sha256 740126cb48549ca4e2f09b4ae13beed592d5b54744044e38f28662fd96d0ba56
+  - The exact build recipe (sources, configure flags, enabled filters) is
+    `scripts/build-ffmpeg.sh` in this repository; it downloads these archives
+    and checks their SHA256.
+  - Upstream: https://ffmpeg.org  —  https://code.videolan.org/videolan/x264
 
 The full texts of both licenses follow below.
 
