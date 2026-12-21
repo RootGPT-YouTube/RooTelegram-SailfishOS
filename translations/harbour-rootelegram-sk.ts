@@ -4910,6 +4910,30 @@ Môžete ju odstrániť zo svojho zoznamu. Toto odstránenie je iba lokálne: ni
 <context>
     <name>SettingsAppearance</name>
     <message>
+        <source>Enable NEON</source>
+        <translation>Zapnúť NEÓN</translation>
+    </message>
+    <message>
+        <source>The RooTelegram title, and in the Neon theme also titles and menus, shine like neon signs</source>
+        <translation>Nápis RooTelegram a v téme Neón aj nadpisy a ponuky svietia ako neónové reklamy</translation>
+    </message>
+    <message>
+        <source>NEON color follows the theme</source>
+        <translation>Farba NEÓNU sleduje tému</translation>
+    </message>
+    <message>
+        <source>Uses the highlight color of the ambience. When off, you choose one color for dark ambiences and one for light ones</source>
+        <translation>Použije farbu zvýraznenia ambience. Keď je vypnuté, vyberiete jednu farbu pre tmavé ambience a jednu pre svetlé</translation>
+    </message>
+    <message>
+        <source>Color with a dark ambience</source>
+        <translation>Farba pri tmavej ambience</translation>
+    </message>
+    <message>
+        <source>Color with a light ambience</source>
+        <translation>Farba pri svetlej ambience</translation>
+    </message>
+    <message>
         <source>Appearance</source>
         <translation>Vzhľad</translation>
     </message>
@@ -5757,16 +5781,64 @@ Môžete ju odstrániť zo svojho zoznamu. Toto odstránenie je iba lokálne: ni
 <context>
     <name>StoryComposeDialog</name>
     <message>
+        <source>Fit</source>
+        <translation>Prispôsobiť</translation>
+    </message>
+    <message>
+        <source>Fill</source>
+        <translation>Vyplniť</translation>
+    </message>
+    <message>
+        <source>Gradient</source>
+        <translation>Prechod</translation>
+    </message>
+    <message>
+        <source>Blur</source>
+        <translation>Rozmazanie</translation>
+    </message>
+    <message>
+        <source>Rotate</source>
+        <translation>Otočiť</translation>
+    </message>
+    <message>
+        <source>Change video</source>
+        <translation>Zmeniť video</translation>
+    </message>
+    <message>
+        <source>Change photo</source>
+        <translation>Zmeniť fotku</translation>
+    </message>
+    <message>
+        <source>Could not prepare the photo.</source>
+        <translation>Fotku sa nepodarilo pripraviť.</translation>
+    </message>
+    <message>
+        <source>Trim: %1 – %2 (%3)</source>
+        <translation>Strih: %1 – %2 (%3)</translation>
+    </message>
+    <message>
+        <source>Drag the ends to trim (max %1)</source>
+        <translation>Potiahnite okraje na strihanie (max. %1)</translation>
+    </message>
+    <message>
+        <source>Cover</source>
+        <translation>Obálka</translation>
+    </message>
+    <message>
+        <source>Mute</source>
+        <translation>Bez zvuku</translation>
+    </message>
+    <message>
+        <source>Publish the video without sound</source>
+        <translation>Zverejniť video bez zvuku</translation>
+    </message>
+    <message>
         <source>Publish</source>
         <translation>Zverejniť</translation>
     </message>
     <message>
         <source>New story</source>
         <translation>Nový príbeh</translation>
-    </message>
-    <message>
-        <source>Tap to change</source>
-        <translation>Klepnúť pre zmenu</translation>
     </message>
     <message>
         <source>Caption</source>
@@ -5779,14 +5851,6 @@ Môžete ju odstrániť zo svojho zoznamu. Toto odstránenie je iba lokálne: ni
     <message>
         <source>Reading video…</source>
         <translation>Čítanie videa…</translation>
-    </message>
-    <message>
-        <source>Video too long: %1 (max %2)</source>
-        <translation>Video je príliš dlhé: %1 (max %2)</translation>
-    </message>
-    <message>
-        <source>Duration: %1</source>
-        <translation>Trvanie: %1</translation>
     </message>
     <message>
         <source>Cannot determine your account.</source>
@@ -5807,10 +5871,6 @@ Môžete ju odstrániť zo svojho zoznamu. Toto odstránenie je iba lokálne: ni
     <message>
         <source>Could not post story.</source>
         <translation>Príbeh nemožno zverejniť.</translation>
-    </message>
-    <message>
-        <source>Telegram stories are vertical (9:16). Your landscape video is being adapted before publishing.</source>
-        <translation>Príbehy Tegramu sú zvislé (9:16). Vaše video naležato bude pred zverejnením prispôsobené.</translation>
     </message>
     <message>
         <source>Converting video</source>

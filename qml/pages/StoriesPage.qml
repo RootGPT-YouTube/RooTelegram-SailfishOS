@@ -118,7 +118,7 @@ Page {
                             color: storiesPage.neon
                                    ? (tabDelegate.active ? "#fff3e6" : "#ffffff")
                                    : (tabDelegate.active ? Theme.highlightColor : Theme.primaryColor)
-                            layer.enabled: storiesPage.neon
+                            layer.enabled: storiesPage.neon && NeonStyle.enabled
                             layer.effect: Glow {
                                 color: "#ffffff"
                                 radius: tabDelegate.active ? 8 : 5
@@ -144,7 +144,7 @@ Page {
                     font.italic: storiesPage.neon
                     color: storiesPage.neon ? (parent.highlighted ? "#fff3e6" : "#ffffff")
                                             : (parent.highlighted ? Theme.highlightColor : Theme.primaryColor)
-                    layer.enabled: storiesPage.neon
+                    layer.enabled: storiesPage.neon && NeonStyle.enabled
                     layer.effect: Glow { color: "#ffffff"; radius: 6; samples: 13; spread: 0.2; transparentBorder: true }
                 }
             }
@@ -156,7 +156,7 @@ Page {
                     font.italic: storiesPage.neon
                     color: storiesPage.neon ? (parent.highlighted ? "#fff3e6" : "#ffffff")
                                             : (parent.highlighted ? Theme.highlightColor : Theme.primaryColor)
-                    layer.enabled: storiesPage.neon
+                    layer.enabled: storiesPage.neon && NeonStyle.enabled
                     layer.effect: Glow { color: "#ffffff"; radius: 6; samples: 13; spread: 0.2; transparentBorder: true }
                 }
             }
@@ -332,9 +332,9 @@ Page {
                     clip: true
 
                     property var storyContent: model.story_content
-                    property bool isVideo: storyContent
+                    property bool isVideo: !!storyContent
                                            && storyContent["@type"] === "storyContentVideo"
-                    property bool isPhoto: storyContent
+                    property bool isPhoto: !!storyContent
                                            && storyContent["@type"] === "storyContentPhoto"
 
                     // Anteprima reale: scarica il file di thumbnail e usa la

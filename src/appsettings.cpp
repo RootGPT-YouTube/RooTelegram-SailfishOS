@@ -53,6 +53,10 @@ namespace {
     const QString KEY_USE_NEON_THEME("useNeonTheme");
     const QString KEY_APP_THEME("appTheme");
     const QString KEY_BARBARA_GLOW_TITLES("barbaraGlowTitles");
+    const QString KEY_BRAND_NEON_ENABLED("brandNeonEnabled");
+    const QString KEY_BRAND_NEON_FOLLOWS_THEME("brandNeonFollowsTheme");
+    const QString KEY_BRAND_NEON_COLOR_DARK("brandNeonColorDark");
+    const QString KEY_BRAND_NEON_COLOR_LIGHT("brandNeonColorLight");
     const QString KEY_KEEP_CURRENT_CHAT_ON_MINIMIZE("keepCurrentChatOnMinimize");
     const QString KEY_PERMISSION_PREFIX("permissions/");
     const QString KEY_LAST_SEEN_VERSION("lastSeenVersion");
@@ -177,6 +181,61 @@ void AppSettings::setBarbaraGlowTitles(bool enable)
         LOG(KEY_BARBARA_GLOW_TITLES << enable);
         settings.setValue(KEY_BARBARA_GLOW_TITLES, enable);
         emit barbaraGlowTitlesChanged();
+    }
+}
+
+// Scritta «R∞Telegram» al neon (temi Neon e Classic). Default: neon acceso,
+// colore dall'ambience; i colori scelti partono dall'arancio del Neon (scura)
+// e dal blu del Classic (chiara).
+bool AppSettings::brandNeonEnabled() const
+{
+    return settings.value(KEY_BRAND_NEON_ENABLED, true).toBool();
+}
+
+void AppSettings::setBrandNeonEnabled(bool enable)
+{
+    if (brandNeonEnabled() != enable) {
+        settings.setValue(KEY_BRAND_NEON_ENABLED, enable);
+        emit brandNeonChanged();
+    }
+}
+
+bool AppSettings::brandNeonFollowsTheme() const
+{
+    return settings.value(KEY_BRAND_NEON_FOLLOWS_THEME, true).toBool();
+}
+
+void AppSettings::setBrandNeonFollowsTheme(bool follow)
+{
+    if (brandNeonFollowsTheme() != follow) {
+        settings.setValue(KEY_BRAND_NEON_FOLLOWS_THEME, follow);
+        emit brandNeonChanged();
+    }
+}
+
+QString AppSettings::brandNeonColorDark() const
+{
+    return settings.value(KEY_BRAND_NEON_COLOR_DARK, QStringLiteral("#ff9a3d")).toString();
+}
+
+void AppSettings::setBrandNeonColorDark(const QString &color)
+{
+    if (brandNeonColorDark() != color) {
+        settings.setValue(KEY_BRAND_NEON_COLOR_DARK, color);
+        emit brandNeonChanged();
+    }
+}
+
+QString AppSettings::brandNeonColorLight() const
+{
+    return settings.value(KEY_BRAND_NEON_COLOR_LIGHT, QStringLiteral("#3390ec")).toString();
+}
+
+void AppSettings::setBrandNeonColorLight(const QString &color)
+{
+    if (brandNeonColorLight() != color) {
+        settings.setValue(KEY_BRAND_NEON_COLOR_LIGHT, color);
+        emit brandNeonChanged();
     }
 }
 

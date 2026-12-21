@@ -17,10 +17,10 @@
 #include <QVariantMap>
 #include <QSet>
 
-// Normalizza un video landscape in una storia verticale 9:16 (720x1280 H.264)
-// usando il binario ffmpeg bundlato. Serve perché le storie Telegram sono
-// portrait-only e TDLib non transcodifica: un landscape grezzo si vede
-// deformato/croppato sui client ufficiali. Center-crop ai lati + scale.
+// Conversioni video col binario ffmpeg bundlato. Per le storie (portrait-only,
+// e TDLib non transcodifica) compone la «tela» 9:16 come Telegram Android: il
+// contenuto intero o ingrandito/spostato dall'utente, su uno sfondo sfumato coi
+// colori dominanti o sfocato, con taglio e audio a scelta (dal 21/12/2026).
 class VideoTranscoder : public QObject
 {
     Q_OBJECT
@@ -37,7 +37,7 @@ public:
     // che apriva il decoder HW (msm_vidc) e ne bloccava il teardown → ANR nella
     // compose. La MINIATURA dell'anteprima la fa il thumbnailer di sistema lato QML
     // (Nemo.Thumbnailer), perché l'ffmpeg bundlato non ha encoder immagine.
-    // Ritorna { durationS:double, width:int, height:int, rotation:int }.
+    // Ritorna { durationS:double, width:int, height:int, rotation:int, fps:double }.
     Q_INVOKABLE QVariantMap probeVideo(const QString &inputPath);
 
     // Estrae SINCRONO il primo frame del video come JPEG (per l'anteprima da
@@ -57,6 +57,31 @@ public:
     // Emette progress() durante, poi finished(outputPath) o error().
     Q_INVOKABLE void cropToVerticalStory(const QString &inputPath, double durationSec,
                                          int userRotation = 0, bool doCrop = true);
+
+    // ── Tela 9:16 delle storie ──────────────────────────────────────────────
+    // Geometria comune a foto e video, in frazioni della tela: il contenuto (gia'
+    // dritto: EXIF/tag del contenitore + rotazione dell'utente) e' scalato di
+    // zoom × «adatta» (1 = intero dentro la tela) e il suo centro sta in
+    // (0.5 + offsetX, 0.5 + offsetY) della tela. Lo sfondo e' «gradient»
+    // (colorTop → colorBottom) o «blur» (il contenuto stesso, sfocato, a tutta tela).
+    //
+    // Fotogramma ASINCRONO all'istante timeS, lato lungo <= maxSide, gia' dritto
+    // secondo il tag del contenitore (la rotazione dell'utente la applica il QML).
+    // Emette storyFrameReady(path, timeS) o storyFrameFailed(timeS). Se ne arriva
+    // un altro mentre uno e' in corso, vale l'ultimo.
+    Q_INVOKABLE void requestStoryFrame(const QString &inputPath, double timeS, int maxSide = 720);
+    // Due colori dominanti ["#rrggbb" in alto, "#rrggbb" in basso] di un'immagine
+    // (foto o fotogramma), dopo EXIF e rotationDegrees: lo sfondo sfumato.
+    Q_INVOKABLE QVariantList storyGradientColors(const QString &imagePath, int rotationDegrees = 0) const;
+    // Foto: compone SINCRONO la tela 1080x1920 in JPEG (cache). Parametri:
+    // path, rotation, background, colorTop, colorBottom, zoom, offsetX, offsetY.
+    // Ritorna il path del JPEG, o stringa vuota se fallisce.
+    Q_INVOKABLE QString composePhotoStory(const QVariantMap &params) const;
+    // Video: compone ASINCRONO la tela 720x1280 H.264 (progress/finished/error come
+    // sopra). Parametri: path, width, height (dimensioni DRITTE, dopo il tag e la
+    // rotazione dell'utente), rotation, fps, start, end (secondi), mute, background,
+    // colorTop, colorBottom, zoom, offsetX, offsetY.
+    Q_INVOKABLE void composeVideoStory(const QVariantMap &params);
     Q_INVOKABLE void cancel();
 
     // Path di cache della GIF derivata da un'animazione (per uniqueId del file
@@ -83,11 +108,14 @@ signals:
     void gifConversionFailed(const QString &uniqueId);
     void videoNoteReady(const QString &inputPath, const QString &outputPath);
     void videoNoteFailed(const QString &inputPath);
+    void storyFrameReady(const QString &framePath, double timeS);
+    void storyFrameFailed(double timeS);
 
 private slots:
     void onReadyReadProgress();
     void onProcessFinished(int exitCode, QProcess::ExitStatus status);
     void onProcessError(QProcess::ProcessError err);
+    void onStoryFrameFinished(int exitCode, QProcess::ExitStatus status);
 
 private:
     QProcess *m_proc;
@@ -96,6 +124,19 @@ private:
     QByteArray m_stderrTail;
     bool m_cancelled;
     QSet<QString> m_activeGifJobs;   // uniqueId in conversione (dedup)
+
+    // Fotogrammi per l'anteprima della tela: uno alla volta, l'ultimo chiesto vince.
+    void startStoryFrame();
+    QProcess *m_frameProc;
+    QString m_frameInput;
+    double m_frameTime;
+    int m_frameMaxSide;
+    bool m_framePending;
+    QString m_frameOutput;
+    QString m_frameShown;          // l'ultimo consegnato al QML: non si cancella finche' serve
+    double m_frameRunningTime;
+
+    void startStoryProcess(const QStringList &args);
 };
 
 #endif // VIDEOTRANSCODER_H

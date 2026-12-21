@@ -4878,6 +4878,30 @@ Nachrichten</numerusform>
 <context>
     <name>SettingsAppearance</name>
     <message>
+        <source>Enable NEON</source>
+        <translation>NEON aktivieren</translation>
+    </message>
+    <message>
+        <source>The RooTelegram title, and in the Neon theme also titles and menus, shine like neon signs</source>
+        <translation>Der RooTelegram-Schriftzug und im Neon-Design auch Titel und Menüs leuchten wie Neonreklamen</translation>
+    </message>
+    <message>
+        <source>NEON color follows the theme</source>
+        <translation>NEON-Farbe folgt dem Design</translation>
+    </message>
+    <message>
+        <source>Uses the highlight color of the ambience. When off, you choose one color for dark ambiences and one for light ones</source>
+        <translation>Verwendet die Akzentfarbe der Ambience. Wenn aus, wählst du eine Farbe für dunkle und eine für helle Ambiences</translation>
+    </message>
+    <message>
+        <source>Color with a dark ambience</source>
+        <translation>Farbe bei dunkler Ambience</translation>
+    </message>
+    <message>
+        <source>Color with a light ambience</source>
+        <translation>Farbe bei heller Ambience</translation>
+    </message>
+    <message>
         <source>Appearance</source>
         <translation>Erscheinungsbild</translation>
     </message>
@@ -5717,16 +5741,64 @@ Nachrichten</numerusform>
 <context>
     <name>StoryComposeDialog</name>
     <message>
+        <source>Fit</source>
+        <translation>Einpassen</translation>
+    </message>
+    <message>
+        <source>Fill</source>
+        <translation>Füllen</translation>
+    </message>
+    <message>
+        <source>Gradient</source>
+        <translation>Verlauf</translation>
+    </message>
+    <message>
+        <source>Blur</source>
+        <translation>Unscharf</translation>
+    </message>
+    <message>
+        <source>Rotate</source>
+        <translation>Drehen</translation>
+    </message>
+    <message>
+        <source>Change video</source>
+        <translation>Video ändern</translation>
+    </message>
+    <message>
+        <source>Change photo</source>
+        <translation>Foto ändern</translation>
+    </message>
+    <message>
+        <source>Could not prepare the photo.</source>
+        <translation>Das Foto konnte nicht vorbereitet werden.</translation>
+    </message>
+    <message>
+        <source>Trim: %1 – %2 (%3)</source>
+        <translation>Schnitt: %1 – %2 (%3)</translation>
+    </message>
+    <message>
+        <source>Drag the ends to trim (max %1)</source>
+        <translation>Ziehe die Enden zum Kürzen (max. %1)</translation>
+    </message>
+    <message>
+        <source>Cover</source>
+        <translation>Titelbild</translation>
+    </message>
+    <message>
+        <source>Mute</source>
+        <translation>Stumm</translation>
+    </message>
+    <message>
+        <source>Publish the video without sound</source>
+        <translation>Video ohne Ton veröffentlichen</translation>
+    </message>
+    <message>
         <source>Publish</source>
         <translation>Veröffentlichen</translation>
     </message>
     <message>
         <source>New story</source>
         <translation>Neue Story</translation>
-    </message>
-    <message>
-        <source>Tap to change</source>
-        <translation>Tippen zum Ändern</translation>
     </message>
     <message>
         <source>Caption</source>
@@ -5739,14 +5811,6 @@ Nachrichten</numerusform>
     <message>
         <source>Reading video…</source>
         <translation>Video wird gelesen…</translation>
-    </message>
-    <message>
-        <source>Video too long: %1 (max %2)</source>
-        <translation>Video zu lang: %1 (max %2)</translation>
-    </message>
-    <message>
-        <source>Duration: %1</source>
-        <translation>Dauer: %1</translation>
     </message>
     <message>
         <source>Cannot determine your account.</source>
@@ -5767,10 +5831,6 @@ Nachrichten</numerusform>
     <message>
         <source>Could not post story.</source>
         <translation>Story konnte nicht veröffentlicht werden.</translation>
-    </message>
-    <message>
-        <source>Telegram stories are vertical (9:16). Your landscape video is being adapted before publishing.</source>
-        <translation>Telegram-Storys sind vertikal (9:16). Dein Querformat-Video wird vor der Veröffentlichung angepasst.</translation>
     </message>
     <message>
         <source>Converting video</source>

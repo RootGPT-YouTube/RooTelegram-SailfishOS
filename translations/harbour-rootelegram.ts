@@ -4872,6 +4872,30 @@ You can remove it from your list. This removal is local only: it does not delete
 <context>
     <name>SettingsAppearance</name>
     <message>
+        <source>Enable NEON</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The RooTelegram title, and in the Neon theme also titles and menus, shine like neon signs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>NEON color follows the theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Uses the highlight color of the ambience. When off, you choose one color for dark ambiences and one for light ones</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Color with a dark ambience</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Color with a light ambience</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Appearance</source>
         <translation type="unfinished">Appearance</translation>
     </message>
@@ -5711,15 +5735,63 @@ You can remove it from your list. This removal is local only: it does not delete
 <context>
     <name>StoryComposeDialog</name>
     <message>
+        <source>Fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fill</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gradient</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blur</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rotate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change video</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change photo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not prepare the photo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Trim: %1 – %2 (%3)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag the ends to trim (max %1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cover</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mute</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Publish the video without sound</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Publish</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>New story</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Tap to change</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5732,14 +5804,6 @@ You can remove it from your list. This removal is local only: it does not delete
     </message>
     <message>
         <source>Reading video…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Video too long: %1 (max %2)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Duration: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5760,10 +5824,6 @@ You can remove it from your list. This removal is local only: it does not delete
     </message>
     <message>
         <source>Could not post story.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Telegram stories are vertical (9:16). Your landscape video is being adapted before publishing.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -5251,7 +5251,7 @@ void TDLibWrapper::postStory(const QString &chatId, const QString &photoPath, co
 
 void TDLibWrapper::postVideoStory(const QString &chatId, const QString &videoPath, double duration, const QString &caption, int activePeriod,
                                   const QString &privacyMode, const QStringList &allowedUserIds,
-                                  bool allowScreenshots, bool postToProfile)
+                                  bool allowScreenshots, bool postToProfile, double coverTimestamp)
 {
     // TDLib 1.8.62 (campi verificati via strings su libtdjson): content =
     // inputStoryContentVideo video:InputFile duration:double cover_frame_timestamp:double
@@ -5272,7 +5272,9 @@ void TDLibWrapper::postVideoStory(const QString &chatId, const QString &videoPat
     content.insert(_TYPE, "inputStoryContentVideo");
     content.insert("video", inputFile);
     content.insert("duration", duration);
-    content.insert("cover_frame_timestamp", 0.0);
+    // Fotogramma di copertina scelto dall'utente (secondi dall'inizio del video
+    // GIA' tagliato).
+    content.insert("cover_frame_timestamp", qBound(0.0, coverTimestamp, duration));
     content.insert("is_animation", false);
     content.insert("added_sticker_file_ids", QVariantList());
     requestObject.insert("content", content);

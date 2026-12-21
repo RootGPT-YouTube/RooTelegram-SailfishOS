@@ -3125,7 +3125,8 @@ Page {
                         // conflitto col layer.effect Glow.
                         Label {
                             id: chatNameHalo
-                            visible: chatPage.neon
+                            // Neon con «Abilita NEON» acceso (Impostazioni > Aspetto).
+                            visible: chatPage.neon && NeonStyle.enabled
                             width: chatNameText.width
                             anchors.right: parent.right
                             anchors.top: parent.top
@@ -3134,12 +3135,12 @@ Page {
                             font.pixelSize: chatNameText.font.pixelSize
                             font.family: Theme.fontFamilyHeading
                             font.italic: true
-                            color: "#e65000"
+                            color: NeonStyle.haloColor
                             truncationMode: TruncationMode.Elide
                             maximumLineCount: 1
                             layer.enabled: true
                             layer.effect: Glow {
-                                color: "#e65000"
+                                color: NeonStyle.haloColor
                                 radius: 18
                                 samples: 37
                                 spread: 0.30
@@ -3163,13 +3164,13 @@ Page {
                             font.italic: chatPage.neon || (chatPage.barbara && BarbaraTheme.titleItalic)
                             font.bold: chatPage.barbara && BarbaraTheme.titleBold
                             color: chatPage.barbara ? BarbaraTheme.ink
-                                 : (chatPage.neon ? "#fff3e6" : Theme.highlightColor)
+                                 : (chatPage.neon ? NeonStyle.titleColor : Theme.highlightColor)
                             truncationMode: TruncationMode.Elide
                             maximumLineCount: 1
-                            // Alone: Neon sempre, Barbara solo con ambience scura.
-                            layer.enabled: chatPage.neon || (chatPage.barbara && BarbaraTheme.glowTitles)
+                            // Alone: Neon col neon acceso, Barbara solo con ambience scura.
+                            layer.enabled: (chatPage.neon && NeonStyle.enabled) || (chatPage.barbara && BarbaraTheme.glowTitles)
                             layer.effect: Glow {
-                                color: chatPage.barbara ? BarbaraTheme.accent : "#ff9a3d"
+                                color: chatPage.barbara ? BarbaraTheme.accent : NeonStyle.coreGlowColor
                                 radius: chatPage.barbara ? BarbaraTheme.glowRadius : 6
                                 samples: chatPage.barbara ? BarbaraTheme.glowSamples : 13
                                 spread: chatPage.barbara ? BarbaraTheme.glowSpread : 0.55

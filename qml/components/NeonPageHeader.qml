@@ -35,10 +35,14 @@ PageHeader {
     title: ""
     height: Theme.itemSizeLarge
 
-    // Alone arancione: solo in tema Neon.
+    // Tema Neon con «Abilita NEON» acceso (Impostazioni > Aspetto): titolo al
+    // neon nei colori di NeonStyle. Spento: titolo piatto nel colore del neon.
+    readonly property bool neonLit: neon && NeonStyle.enabled
+
+    // Alone largo: solo col neon acceso.
     Label {
         id: neonHalo
-        visible: neonHeader.neon
+        visible: neonHeader.neonLit
         anchors { right: parent.right; rightMargin: Theme.horizontalPageMargin; bottom: parent.verticalCenter }
         width: Math.min(implicitWidth, neonHeader.width - 2 * Theme.horizontalPageMargin)
         horizontalAlignment: Text.AlignRight
@@ -49,10 +53,10 @@ PageHeader {
         font.italic: true
         truncationMode: TruncationMode.Elide
         maximumLineCount: 1
-        color: "#e65000"
+        color: NeonStyle.haloColor
         layer.enabled: true
         layer.effect: Glow {
-            color: "#e65000"
+            color: NeonStyle.haloColor
             radius: 18
             samples: 37
             spread: 0.30
@@ -75,11 +79,11 @@ PageHeader {
         truncationMode: TruncationMode.Elide
         maximumLineCount: 1
         color: neonHeader.barbara ? BarbaraTheme.ink
-             : (neonHeader.neon ? "#fff3e6" : Theme.highlightColor)
-        // Alone: Neon sempre, Barbara solo su ambience scura, Silica mai.
-        layer.enabled: neonHeader.neon || (neonHeader.barbara && BarbaraTheme.glowTitles)
+             : (neonHeader.neon ? NeonStyle.titleColor : Theme.highlightColor)
+        // Alone: Neon col neon acceso, Barbara solo su ambience scura, Silica mai.
+        layer.enabled: neonHeader.neonLit || (neonHeader.barbara && BarbaraTheme.glowTitles)
         layer.effect: Glow {
-            color: neonHeader.barbara ? BarbaraTheme.accent : "#ff9a3d"
+            color: neonHeader.barbara ? BarbaraTheme.accent : NeonStyle.coreGlowColor
             radius: neonHeader.barbara ? BarbaraTheme.glowRadius : 6
             samples: neonHeader.barbara ? BarbaraTheme.glowSamples : 13
             spread: neonHeader.barbara ? BarbaraTheme.glowSpread : 0.55

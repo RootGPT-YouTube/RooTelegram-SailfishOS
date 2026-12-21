@@ -862,7 +862,7 @@ Page {
                     color: overviewPage.neon ? (parent.highlighted ? "#fff3e6" : "#ffffff")
                              : overviewPage.barbara ? (parent.highlighted ? BarbaraTheme.accent : BarbaraTheme.ink)
                                                     : (parent.highlighted ? Theme.highlightColor : Theme.primaryColor)
-                    layer.enabled: overviewPage.neon
+                    layer.enabled: overviewPage.neon && NeonStyle.enabled
                     layer.effect: Glow { color: "#ffffff"; radius: 6; samples: 13; spread: 0.2; transparentBorder: true }
                 }
             }
@@ -875,7 +875,7 @@ Page {
                     color: overviewPage.neon ? (parent.highlighted ? "#fff3e6" : "#ffffff")
                              : overviewPage.barbara ? (parent.highlighted ? BarbaraTheme.accent : BarbaraTheme.ink)
                                                     : (parent.highlighted ? Theme.highlightColor : Theme.primaryColor)
-                    layer.enabled: overviewPage.neon
+                    layer.enabled: overviewPage.neon && NeonStyle.enabled
                     layer.effect: Glow { color: "#ffffff"; radius: 6; samples: 13; spread: 0.2; transparentBorder: true }
                 }
             }
@@ -892,7 +892,7 @@ Page {
                     color: overviewPage.neon ? (parent.highlighted ? "#fff3e6" : "#ffffff")
                              : overviewPage.barbara ? (parent.highlighted ? BarbaraTheme.accent : BarbaraTheme.ink)
                                                     : (parent.highlighted ? Theme.highlightColor : Theme.primaryColor)
-                    layer.enabled: overviewPage.neon
+                    layer.enabled: overviewPage.neon && NeonStyle.enabled
                     layer.effect: Glow { color: "#ffffff"; radius: 6; samples: 13; spread: 0.2; transparentBorder: true }
                 }
                 // Pallino verde: presente quando ci sono storie non viste
@@ -921,7 +921,7 @@ Page {
                     color: overviewPage.neon ? (parent.highlighted ? "#fff3e6" : "#ffffff")
                              : overviewPage.barbara ? (parent.highlighted ? BarbaraTheme.accent : BarbaraTheme.ink)
                                                     : (parent.highlighted ? Theme.highlightColor : Theme.primaryColor)
-                    layer.enabled: overviewPage.neon
+                    layer.enabled: overviewPage.neon && NeonStyle.enabled
                     layer.effect: Glow { color: "#ffffff"; radius: 6; samples: 13; spread: 0.2; transparentBorder: true }
                 }
             }
@@ -934,7 +934,7 @@ Page {
                     color: overviewPage.neon ? (parent.highlighted ? "#fff3e6" : "#ffffff")
                              : overviewPage.barbara ? (parent.highlighted ? BarbaraTheme.accent : BarbaraTheme.ink)
                                                     : (parent.highlighted ? Theme.highlightColor : Theme.primaryColor)
-                    layer.enabled: overviewPage.neon
+                    layer.enabled: overviewPage.neon && NeonStyle.enabled
                     layer.effect: Glow { color: "#ffffff"; radius: 6; samples: 13; spread: 0.2; transparentBorder: true }
                 }
             }
@@ -947,7 +947,7 @@ Page {
                     color: overviewPage.neon ? (parent.highlighted ? "#fff3e6" : "#ffffff")
                              : overviewPage.barbara ? (parent.highlighted ? BarbaraTheme.accent : BarbaraTheme.ink)
                                                     : (parent.highlighted ? Theme.highlightColor : Theme.primaryColor)
-                    layer.enabled: overviewPage.neon
+                    layer.enabled: overviewPage.neon && NeonStyle.enabled
                     layer.effect: Glow { color: "#ffffff"; radius: 6; samples: 13; spread: 0.2; transparentBorder: true }
                 }
             }
@@ -1133,9 +1133,25 @@ Page {
                 // tre layer (backglow/halo/core). Tra una raffica di sfarfallio e
                 // l'altra resta 1.0 (nessuna animazione attiva = nessun repaint).
                 property real glowOn: 1.0
-                // Anima SOLO in tema Neon, a brand visibile, con la home in primo
+                // Temi con la scritta al neon: Neon e Classic. In Classic misura e
+                // posizione restano quelle del Classic (fontSizeLarge, in alto a destra).
+                readonly property bool classicNeon: overviewPage.barbara && BarbaraTheme.classic
+                readonly property bool neonTheme: overviewPage.neon || classicNeon
+                // Impostazioni > Aspetto > «Abilita NEON»: spento, la scritta resta
+                // piatta (niente alone, luce, bagliore, sfarfallio) ma col colore
+                // scelto o dell'ambience; in Classic torna il carattere del Classic.
+                readonly property bool neonLook: neonTheme && NeonStyle.enabled
+                readonly property bool classicNeonLook: classicNeon && neonLook
+                // Colori: Impostazioni > Aspetto, regole in NeonStyle.
+                readonly property color coreColor: NeonStyle.coreColor
+                readonly property color coreGlowColor: NeonStyle.coreGlowColor
+                readonly property color haloColor: NeonStyle.haloColor
+                readonly property color backglowColor: NeonStyle.backglowColor
+                readonly property real backglowAlpha: NeonStyle.backglowAlpha
+                readonly property color plainColor: NeonStyle.plainColor
+                // Anima SOLO in tema Neon (o Classic), a brand visibile, con la home in primo
                 // piano e l'app attiva: niente animazioni off-screen (CPU sprecata).
-                readonly property bool flickerActive: overviewPage.neon && brandNeon.visible
+                readonly property bool flickerActive: brandNeon.neonLook && brandNeon.visible
                                                       && overviewPage.status === PageStatus.Active
                                                       && Qt.application.active
 
@@ -1150,16 +1166,18 @@ Page {
                 // Luce proiettata sullo SFONDO dietro la parola (come il muro illuminato dal neon)
                 RadialGradient {
                     id: neonBackglow
-                    visible: overviewPage.neon
+                    visible: brandNeon.neonLook
                     opacity: brandNeon.glowOn
-                    anchors.centerIn: parent
+                    // Sul nucleo, non sul contenitore: in Classic il nucleo sta in
+                    // alto a destra, non al centro.
+                    anchors.centerIn: neonCore
                     width: neonCore.implicitWidth * 1.5
                     height: neonCore.implicitHeight * 2.6
                     horizontalRadius: width / 2
                     verticalRadius: height / 2
                     gradient: Gradient {
-                        GradientStop { position: 0.0; color: Qt.rgba(1, 0.34, 0.0, 0.45) }
-                        GradientStop { position: 0.55; color: Qt.rgba(1, 0.34, 0.0, 0.12) }
+                        GradientStop { position: 0.0; color: Theme.rgba(brandNeon.backglowColor, brandNeon.backglowAlpha) }
+                        GradientStop { position: 0.55; color: Theme.rgba(brandNeon.backglowColor, brandNeon.backglowAlpha * 0.27) }
                         GradientStop { position: 1.0; color: "transparent" }
                     }
                 }
@@ -1167,18 +1185,23 @@ Page {
                 // Alone largo e morbido: è il colore "del tubo" che diffonde nell'aria
                 Label {
                     id: neonHalo
-                    visible: overviewPage.neon
+                    visible: brandNeon.neonLook
                     opacity: brandNeon.glowOn
-                    anchors.centerIn: parent
+                    anchors.centerIn: neonCore
                     text: "R∞Telegram"
-                    font.pixelSize: Theme.fontSizeHuge
-                    font.italic: overviewPage.neon
-                    color: "#e65000"
-                    layer.enabled: overviewPage.neon
+                    // Stessa misura e stesso carattere del nucleo (Classic: piu' piccolo).
+                    font.pixelSize: neonCore.font.pixelSize
+                    font.family: neonCore.font.family
+                    font.bold: neonCore.font.bold
+                    font.italic: true
+                    color: brandNeon.haloColor
+                    layer.enabled: brandNeon.neonLook
                     layer.effect: Glow {
-                        color: "#e65000"
-                        radius: 32
-                        samples: 49
+                        // L'alone scala con la scritta: 32 px sulla misura Huge del Neon.
+                        readonly property int r: Math.max(8, Math.round(32 * neonCore.font.pixelSize / Theme.fontSizeHuge))
+                        color: brandNeon.haloColor
+                        radius: r
+                        samples: 2 * r + 1
                         spread: 0.30
                         transparentBorder: true
                     }
@@ -1188,12 +1211,17 @@ Page {
                 Label {
                     id: neonCore
                     // In Neon segue lo sfarfallio; in Silica e Barbara sempre pieno.
-                    opacity: overviewPage.neon ? brandNeon.glowOn : 1.0
-                    // Barbara: il brand sta in alto, la riga dei non letti sotto.
-                    anchors.horizontalCenter: overviewPage.barbara ? undefined : parent.horizontalCenter
-                    anchors.verticalCenter: overviewPage.barbara ? undefined : parent.verticalCenter
-                    anchors.right: overviewPage.barbara ? parent.right : undefined
-                    anchors.top: overviewPage.barbara ? parent.top : undefined
+                    opacity: brandNeon.neonLook ? brandNeon.glowOn : 1.0
+                    // Barbara/Classic: il brand sta in alto a destra (in Barbara la riga
+                    // dei non letti sotto); Neon e Silica: al centro.
+                    // ⛔ Posizione con x/y, NON con ancoraggi che cambiano col tema: al
+                    // cambio di tema ad app aperta QML aggiorna un ancoraggio alla volta,
+                    // per un attimo c'erano right+horizontalCenter (e top+verticalCenter)
+                    // insieme, che FISSANO larghezza e altezza; tolto l'ancoraggio vecchio
+                    // la misura fissa restava ⇒ nel Neon nucleo di 308×116 invece di
+                    // 493×122, tagliato e sfalsato rispetto all'alone (sonda, 21/12).
+                    x: overviewPage.barbara ? parent.width - width : Math.round((parent.width - width) / 2)
+                    y: overviewPage.barbara ? 0 : Math.round((parent.height - height) / 2)
                     // Silica: "R∞Telegram" (col simbolo dell'infinito come il Neon) in
                     // grassetto+corsivo, allineato a destra, di misura Large (un gradino
                     // di font più piccolo di prima, su richiesta). Neon: "R∞Telegram"
@@ -1203,21 +1231,24 @@ Page {
                                     ? Theme.fontSizeHuge
                                     : Theme.fontSizeLarge
                     // Barbara: titoli in corsivo serif (font heading), mai in grassetto.
-                    font.family: overviewPage.barbara ? BarbaraTheme.fontFamilyTitle : Theme.fontFamily
-                    // Classic: brand in sans grassetto dritto, come il titolo delle app di messaggistica classiche.
-                    font.italic: !(overviewPage.barbara && !BarbaraTheme.titleItalic)
-                    font.bold: (!overviewPage.neon && !overviewPage.barbara)
-                               || (overviewPage.barbara && BarbaraTheme.titleBold)
-                    color: overviewPage.barbara ? BarbaraTheme.ink
-                         : (overviewPage.neon ? "#fff3e6" : Theme.highlightColor)
+                    font.family: (overviewPage.barbara && !brandNeon.classicNeonLook) ? BarbaraTheme.fontFamilyTitle : Theme.fontFamily
+                    // Classic al neon: carattere e corsivo del Neon (vedi classicNeonLook).
+                    font.italic: brandNeon.classicNeonLook || !(overviewPage.barbara && !BarbaraTheme.titleItalic)
+                    font.bold: !brandNeon.classicNeonLook
+                               && ((!overviewPage.neon && !overviewPage.barbara)
+                                   || (overviewPage.barbara && BarbaraTheme.titleBold))
+                    color: brandNeon.neonLook ? brandNeon.coreColor
+                         : brandNeon.neonTheme ? brandNeon.plainColor
+                         : (overviewPage.barbara ? BarbaraTheme.ink : Theme.highlightColor)
                     // Alone: Neon sempre, Barbara solo con ambience scura (e se non
                     // e' stato spento dalle impostazioni), Silica mai.
-                    layer.enabled: overviewPage.neon || (overviewPage.barbara && BarbaraTheme.glowTitles)
+                    layer.enabled: brandNeon.neonLook || (overviewPage.barbara && !brandNeon.classicNeon && BarbaraTheme.glowTitles)
                     layer.effect: Glow {
-                        color: overviewPage.barbara ? BarbaraTheme.accent : "#ff9a3d"
-                        radius: overviewPage.barbara ? BarbaraTheme.glowRadius : 8
-                        samples: overviewPage.barbara ? BarbaraTheme.glowSamples : 17
-                        spread: overviewPage.barbara ? BarbaraTheme.glowSpread : 0.55
+                        readonly property bool barbaraGlow: overviewPage.barbara && !brandNeon.neonTheme
+                        color: barbaraGlow ? BarbaraTheme.accent : brandNeon.coreGlowColor
+                        radius: barbaraGlow ? BarbaraTheme.glowRadius : 8
+                        samples: barbaraGlow ? BarbaraTheme.glowSamples : 17
+                        spread: barbaraGlow ? BarbaraTheme.glowSpread : 0.55
                         transparentBorder: true
                     }
                 }
@@ -1379,7 +1410,7 @@ Page {
                             color: overviewPage.neon ? (parent.highlighted ? "#fff3e6" : "#ffffff")
                              : overviewPage.barbara ? (parent.highlighted ? BarbaraTheme.accent : BarbaraTheme.ink)
                                                     : (parent.highlighted ? Theme.highlightColor : Theme.primaryColor)
-                            layer.enabled: overviewPage.neon
+                            layer.enabled: overviewPage.neon && NeonStyle.enabled
                             layer.effect: Glow {
                                 color: "#ffffff"
                                 radius: 6

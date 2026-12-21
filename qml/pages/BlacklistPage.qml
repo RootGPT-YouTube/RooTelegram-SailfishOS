@@ -144,7 +144,7 @@ Page {
                 text: qsTr("Refresh")
                 font.italic: true
                 color: parent.highlighted ? "#fff3e6" : "#ffffff"
-                layer.enabled: true
+                layer.enabled: NeonStyle.enabled
                 layer.effect: Glow { color: "#ffffff"; radius: 6; samples: 13; spread: 0.2; transparentBorder: true }
             }
         }

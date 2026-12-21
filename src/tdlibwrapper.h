@@ -437,7 +437,7 @@ public:
                                bool allowScreenshots = true, bool postToProfile = false);
     Q_INVOKABLE void postVideoStory(const QString &chatId, const QString &videoPath, double duration, const QString &caption = QString(), int activePeriod = 86400,
                                     const QString &privacyMode = QStringLiteral("everyone"), const QStringList &allowedUserIds = QStringList(),
-                                    bool allowScreenshots = true, bool postToProfile = false);
+                                    bool allowScreenshots = true, bool postToProfile = false, double coverTimestamp = 0.0);
     Q_INVOKABLE void deleteStory(const QString &storyPosterChatId, int storyId);
     Q_INVOKABLE void getStoryInteractions(int storyId, const QString &offset = QString(), int limit = 50);
     Q_INVOKABLE void setStoryReaction(const QString &storyPosterChatId, int storyId, const QString &emoji, bool updateRecent = true);

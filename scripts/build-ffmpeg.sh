@@ -6,6 +6,10 @@
 # la thumbnail JPEG dei video all'invio (encoder mjpeg + muxer image2), perché il
 # server Telegram non genera l'anteprima per i video caricati senza.
 #
+# (3) comporre la «tela» 9:16 delle storie (dal 21/12/2026): video intero su sfondo
+# sfumato (gradients) o sfocato (boxblur), con zoom/spostamento (crop/scale/overlay/pad),
+# taglio (trim/atrim) e rotazioni (transpose/hflip/vflip).
+#
 # Output: ffmpeg/<arch>/bin/ffmpeg (vendorizzato nel repo, ~5.5MB, dipende solo
 #         da libc/libm/libpthread). Build nella Sailfish SDK via `sfdk build-shell`.
 #
@@ -74,7 +78,7 @@ export PKG_CONFIG_PATH='$B/x264-install/lib/pkgconfig'
   --enable-bsf=h264_mp4toannexb,hevc_mp4toannexb,aac_adtstoasc \
   --enable-encoder=libx264,aac,mjpeg,gif \
   --enable-libx264 \
-  --enable-filter=crop,scale,format,setsar,fps,aresample,aformat,anull,null,settb,copy,setpts,asetpts,split,palettegen,paletteuse \
+  --enable-filter=crop,scale,format,setsar,fps,aresample,aformat,anull,null,settb,copy,setpts,asetpts,split,palettegen,paletteuse,transpose,hflip,vflip,pad,overlay,boxblur,gradients,color,trim,atrim \
   --enable-swscale --enable-swresample \
   $FFMPEG_EXTRA \
   --extra-cflags=-I'$B/x264-install/include' \

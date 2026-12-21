@@ -1,12 +1,16 @@
 # ffmpeg minimale (bundled)
 
-Binario `ffmpeg` statico-minimale usato per normalizzare i video landscape in
-storie verticali 9:16 (720x1280 H.264) prima dell'upload (TDLib non transcodifica
-e le storie Telegram sono portrait-only).
+Binario `ffmpeg` statico-minimale usato per comporre le storie sulla tela
+verticale 9:16 (720x1280 H.264) prima dell'upload — video intero o ingrandito su
+sfondo sfumato o sfocato, con taglio e audio a scelta — (TDLib non transcodifica
+e le storie Telegram sono portrait-only), per i videomessaggi, le anteprime JPEG e
+le GIF.
 
 Build: ffmpeg 7.0.2 + libx264 (stable), cross-compilato nella Sailfish SDK
 (`sfdk build-shell`) per ogni arch. Configure minimale (--enable-small, solo
-h264/hevc/vp8/vp9 decode, libx264+aac encode, mp4 mux, crop/scale). Dipende solo
+h264/hevc/vp8/vp9 decode, libx264+aac+mjpeg+gif encode, mp4/image2/gif mux;
+filtri: crop, scale, transpose, hflip, vflip, pad, overlay, boxblur, gradients,
+color, trim/atrim e pochi altri: l'elenco esatto e' in `scripts/build-ffmpeg.sh`). Dipende solo
 da libc/libm/libpthread. ~5.5MB.
 
 Per rigenerare il binario: `bash scripts/build-ffmpeg.sh [aarch64|armv7hl]`

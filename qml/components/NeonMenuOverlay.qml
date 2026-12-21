@@ -125,7 +125,7 @@ Item {
                                                   : (parent.highlighted ? BarbaraTheme.accent : BarbaraTheme.ink))
                                                : (parent.highlighted ? Theme.highlightColor : Theme.primaryColor)
                         // Glow solo in tema Neon.
-                        layer.enabled: overlay.neon
+                        layer.enabled: overlay.neon && NeonStyle.enabled
                         layer.effect: Glow {
                             color: "#ffffff"
                             radius: 6

@@ -13,14 +13,20 @@
 // getter qui sotto, con FALLBACK a "en" se quella lingua non è presente.
 // Scrivi almeno "it" + "en"; le altre lingue sono opzionali (mostrano "en").
 
-var version = "4.2.2";
+var version = "4.3";
 
 var changelogByLang = {
     "it": [
-        "Condividi i link: toccando un link a un sito web trovi anche «Condividi link». Puoi mandarlo a un'altra chat, per SMS o e-mail, come codice QR o a qualsiasi altra app che accetti i link."
+        "Storie come su Telegram Android: un video o una foto orizzontale non viene più tagliato. Lo vedi intero su una tela verticale, con lo sfondo sfumato nei suoi colori o sfocato; lo sposti con un dito e lo ingrandisci con due, o scegli Adatta e Riempi.",
+        "Video nelle storie: tagli inizio e fine (fino a 60 secondi, quindi anche un video più lungo si può pubblicare), scegli il fotogramma di copertina e puoi pubblicarlo senza audio.",
+        "Tema Classic: la scritta RooTelegram nella home si accende al neon. In Impostazioni > Aspetto puoi spegnere il neon e sceglierne il colore, che altrimenti segue quello dell'ambience; vale anche per le scritte al neon del tema Neon.",
+        "Tema Classic: selezionando un messaggio, il fumetto non si stringe più a una lettera per riga."
     ],
     "en": [
-        "Share links: tapping a web link now also offers «Share link». Send it to another chat, by SMS or e-mail, as a QR code or to any other app that accepts links."
+        "Stories like on Telegram Android: a landscape video or photo is no longer cropped. You see it whole on a vertical canvas, over a gradient of its colours or a blurred background; drag it with one finger and zoom with two, or pick Fit and Fill.",
+        "Videos in stories: trim the start and end (up to 60 seconds, so longer videos can be posted too), choose the cover frame and post without sound if you like.",
+        "Classic theme: the RooTelegram title on the home page lights up as a neon sign. In Settings > Appearance you can turn the neon off and pick its colour, which otherwise follows the ambience; this also applies to the neon texts of the Neon theme.",
+        "Classic theme: selecting a message no longer squeezes its bubble to one letter per line."
     ]
 };
 

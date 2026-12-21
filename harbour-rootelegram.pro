@@ -26,7 +26,7 @@ TARGET = harbour-rootelegram
 # NB: usiamo RT_APP_VERSION (non `VERSION`) perché qmake tratta `VERSION`
 # come variabile riservata e su template app la riduce a major.minor
 # quando viene espansa con $$VERSION, troncando il patch.
-RT_APP_VERSION = 4.2.2
+RT_APP_VERSION = 4.3
 VERSION = $$RT_APP_VERSION
 
 CONFIG += sailfishapp sailfishapp_i18n c++17
@@ -80,6 +80,7 @@ SOURCES += src/harbour-rootelegram.cpp \
 DISTFILES += qml/harbour-rootelegram.qml \
     qml/components/qmldir \
     qml/components/BarbaraTheme.qml \
+    qml/components/NeonStyle.qml \
     qml/components/BarbaraBackground.qml \
     qml/components/ChatWallpaper.qml \
     qml/components/BarbaraFilterBand.qml \

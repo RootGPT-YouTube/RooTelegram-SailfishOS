@@ -147,7 +147,7 @@ Item {
                 font.italic: true
                 color: "#ffffff"
                 textFormat: Text.PlainText
-                layer.enabled: true
+                layer.enabled: NeonStyle.enabled
                 layer.effect: Glow {
                     color: "#ffffff"
                     radius: 12

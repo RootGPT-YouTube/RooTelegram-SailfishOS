@@ -53,7 +53,7 @@ Page {
                     radius: width / 2
                     color: "#ffffff"
                     anchors.verticalCenter: parent.verticalCenter
-                    layer.enabled: true
+                    layer.enabled: NeonStyle.enabled
                     layer.effect: Glow {
                         color: "#ffffff"
                         radius: 10
@@ -72,7 +72,7 @@ Page {
                     font.italic: true
                     text: chatFoldersModel.getName(index)
                     color: folderDelegate.highlighted ? Theme.highlightColor : "#ffffff"
-                    layer.enabled: true
+                    layer.enabled: NeonStyle.enabled
                     layer.effect: Glow {
                         color: "#ffffff"
                         radius: 8

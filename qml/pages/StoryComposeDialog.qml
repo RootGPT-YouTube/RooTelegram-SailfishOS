@@ -10,7 +10,7 @@
 */
 import QtQuick 2.6
 import Sailfish.Silica 1.0
-import Nemo.Thumbnailer 1.0
+import QtGraphicalEffects 1.0
 import "../components"
 
 // Compose + pubblicazione di una storia (foto o video). È una Page (non Dialog)
@@ -29,21 +29,11 @@ Page {
     // Rotazione del tag contenitore MP4 (0/90/180/270): ffmpeg la applica da solo,
     // ma ci serve per capire l'orientamento "vero" su cui decidere il crop.
     property int videoContainerRotation: 0
+    property real videoFps: 30
 
     // Rotazione manuale (gradi orari, 0/90/180/270) impostata dal pulsante "ruota":
     // vale sia per foto che per video. Bruciata nel media solo al publish.
     property int userRotation: 0
-
-    // Rotazione che l'EXIF della foto imporrebbe (l'anteprima QML non onora l'EXIF,
-    // quindi la pre-applichiamo a mano per restare coerenti col risultato pubblicato).
-    property int photoExifRotation: 0
-
-    // Rotazione totale da applicare all'ANTEPRIMA. Foto: EXIF + manuale. Video: solo
-    // manuale, perché il backend Video di Sailfish onora già il tag del contenitore.
-    readonly property int previewRotation: isVideo
-                                            ? (userRotation % 360)
-                                            : ((photoExifRotation + userRotation) % 360)
-    readonly property bool previewSwapped: (previewRotation % 180) !== 0
 
     // Le dimensioni grezze (videoWidth/Height) vanno scambiate se l'orientamento
     // FINALE (tag contenitore + rotazione utente) è ruotato di un quarto dispari.
@@ -52,14 +42,30 @@ Page {
     readonly property int finalVideoWidth: dimsSwapped ? videoHeight : videoWidth
     readonly property int finalVideoHeight: dimsSwapped ? videoWidth : videoHeight
 
-    // Storie Telegram = verticale 9:16. Convertiamo (center-crop ai lati) solo i
-    // video PIÙ LARGHI di 9:16; portrait e tall restano intatti. Decisione presa
-    // sulle dimensioni FINALI così un portrait ruotato non viene scambiato per landscape.
-    readonly property bool needsCrop: isVideo && finalVideoWidth > 0 && finalVideoHeight > 0
-                                       && (finalVideoWidth * 16 > finalVideoHeight * 9)
+    // ── Tela 9:16 (come Telegram Android, 21/12/2026) ──
+    // Il contenuto sta su una tela verticale: «adatta» (zoom 1 = intero) o
+    // ingrandito/spostato con le dita, su uno sfondo sfumato coi colori dominanti
+    // o sfocato. Stessa geometria in C++ (VideoTranscoder::composePhotoStory /
+    // composeVideoStory): zoom × adatta, centro a (0.5+offsetX, 0.5+offsetY).
+    property string backgroundMode: "gradient"     // gradient | blur
+    property real zoom: 1.0
+    property real offsetX: 0
+    property real offsetY: 0
+    property color colorTop: "#202020"
+    property color colorBottom: "#000000"
+    // Immagine mostrata nella tela: la foto, o per i video il fotogramma della
+    // copertina estratto da ffmpeg (gia' dritto secondo il tag del contenitore).
+    property string framePath: ""
+    readonly property string canvasSource: isVideo ? (framePath !== "" ? "file://" + framePath : "")
+                                                   : (mediaPath !== "" ? "file://" + mediaPath : "")
 
+    // ── Taglio, copertina e audio del video (secondi del video originale) ──
     readonly property int maxVideoDurationS: 60
-    readonly property bool videoTooLong: isVideo && videoDurationS > maxVideoDurationS
+    property real trimStart: 0
+    property real trimEnd: 0
+    property real coverTime: 0
+    property bool muted: false
+    readonly property real trimmedDuration: Math.max(0, trimEnd - trimStart)
     readonly property bool videoDurationKnown: !isVideo || videoDurationS > 0
 
     // compose | encoding | uploading
@@ -84,7 +90,8 @@ Page {
     // il count "Custom audience (N)" si aggiorna live se l'utente lo modifica.
     property int customAudienceCount: appSettings.storyCustomAudienceUserIds().length
 
-    readonly property bool canPublish: mediaPath !== "" && videoDurationKnown && !videoTooLong
+    readonly property bool canPublish: mediaPath !== "" && videoDurationKnown
+                                       && (!isVideo || (trimmedDuration >= 1 && trimmedDuration <= maxVideoDurationS + 0.01))
                                        && !(privacyMode === "selected" && selectedUserIds.length === 0)
                                        && !(privacyMode === "customAudience" && customAudienceCount === 0)
 
@@ -106,9 +113,10 @@ Page {
                 composePage.videoDurationS = 0;
                 composePage.videoWidth = 0; composePage.videoHeight = 0;
                 composePage.videoContainerRotation = 0;
-                composePage.userRotation = 0;
+                composePage.resetCanvas();
+                composePage.framePath = "";
                 composePage.mediaPath = picker.selectedContentProperties.filePath;
-                composePage.photoExifRotation = rootelegramUtils.imageDisplayRotation(composePage.mediaPath);
+                composePage.updateColors();
             }
         });
     }
@@ -125,20 +133,72 @@ Page {
                 composePage.videoDurationS = 0;
                 composePage.videoWidth = 0; composePage.videoHeight = 0;
                 composePage.videoContainerRotation = 0;
-                composePage.userRotation = 0;
-                composePage.photoExifRotation = 0;
+                composePage.resetCanvas();
+                composePage.framePath = "";
                 composePage.mediaPath = picker.selectedContentProperties.filePath;
-                // Sonda C++ (ffmpeg `-i`, software) per i metadati. La miniatura
-                // dell'anteprima la fa il thumbnailer di sistema (Thumbnail, sotto).
+                // Sonda C++ (ffmpeg `-i`, software) per i metadati; l'anteprima
+                // nella tela e' il fotogramma della copertina (requestFrame).
                 var info = videoTranscoder.probeVideo(composePage.mediaPath);
                 if (info) {
                     composePage.videoDurationS = info.durationS ? info.durationS : 0;
                     composePage.videoWidth = info.width ? info.width : 0;
                     composePage.videoHeight = info.height ? info.height : 0;
                     composePage.videoContainerRotation = info.rotation ? info.rotation : 0;
+                    composePage.videoFps = info.fps ? info.fps : 30;
                 }
+                composePage.trimStart = 0;
+                composePage.trimEnd = Math.min(composePage.videoDurationS, composePage.maxVideoDurationS);
+                composePage.coverTime = 0;
+                composePage.muted = false;
+                composePage.requestFrame();
             }
         });
+    }
+
+    function resetCanvas() {
+        userRotation = 0;
+        zoom = 1.0;
+        offsetX = 0;
+        offsetY = 0;
+    }
+
+    // Colori della sfumatura dalla foto o dal fotogramma, dopo la rotazione.
+    function updateColors() {
+        var src = isVideo ? framePath : mediaPath;
+        if (src === "") return;
+        // Il fotogramma e' gia' dritto per il tag del contenitore; la foto la
+        // raddrizza l'EXIF in C++. Resta solo la rotazione dell'utente.
+        var c = videoTranscoder.storyGradientColors(src, userRotation);
+        if (c && c.length === 2) {
+            colorTop = c[0];
+            colorBottom = c[1];
+        }
+    }
+
+    function requestFrame() {
+        if (isVideo && mediaPath !== "")
+            videoTranscoder.requestStoryFrame(mediaPath, coverTime, 720);
+    }
+
+    // Zoom che riempie tutta la tela (il contenuto deborda e si ritaglia).
+    function fillZoom() {
+        var cw = canvasContent.uprightWidth, ch = canvasContent.uprightHeight;
+        if (cw <= 0 || ch <= 0) return 1.0;
+        var fit = Math.min(9 / cw, 16 / ch);
+        var fill = Math.max(9 / cw, 16 / ch);
+        return fill / fit;
+    }
+
+    function canvasParams() {
+        return {
+            "rotation": userRotation,
+            "background": backgroundMode,
+            "colorTop": colorTop.toString(),
+            "colorBottom": colorBottom.toString(),
+            "zoom": zoom,
+            "offsetX": offsetX,
+            "offsetY": offsetY
+        };
     }
 
     function openAudiencePicker() {
@@ -189,25 +249,36 @@ Page {
             ids = appSettings.storyCustomAudienceUserIds();
         }
         if (!isVideo) {
-            // Foto: le storie sono 9:16. Se è landscape la mettiamo su tela verticale
-            // (bande sopra/sotto) così non deborda sui client ufficiali. Portrait
-            // invariate (ritorna il path originale). userRotation = rotazione manuale.
-            var photoPath = rootelegramUtils.padImageToVerticalStory(mediaPath, userRotation);
+            // Foto: composta sulla tela 1080x1920 (sfondo, zoom, spostamento).
+            var photoParams = canvasParams();
+            photoParams.path = mediaPath;
+            var photoPath = videoTranscoder.composePhotoStory(photoParams);
+            if (photoPath === "") {
+                appNotification.show(qsTr("Could not prepare the photo."));
+                return;
+            }
             tdLibWrapper.postStory(selfId.toString(), photoPath, captionField.text, 86400,
                                    tdMode, ids, allowScreenshots, postToProfile);
             appNotification.show(qsTr("Posting story…"));
             pageStack.pop();
             return;
         }
-        // Transcodifichiamo se serve croppare un landscape OPPURE se l'utente ha
-        // ruotato manualmente (la rotazione va bruciata nel file). Altrimenti upload diretto.
-        if ((needsCrop || userRotation !== 0) && videoTranscoder.available()) {
-            phase = "encoding";
-            encodePercent = 0;
-            videoTranscoder.cropToVerticalStory(mediaPath, videoDurationS, userRotation, needsCrop);
-        } else {
-            startUpload(mediaPath);
+        // Video: sempre composto sulla tela 720x1280 H.264 (taglio, audio, sfondo).
+        if (!videoTranscoder.available()) {
+            appNotification.show(qsTr("Video conversion failed."));
+            return;
         }
+        var videoParams = canvasParams();
+        videoParams.path = mediaPath;
+        videoParams.width = finalVideoWidth;
+        videoParams.height = finalVideoHeight;
+        videoParams.fps = videoFps;
+        videoParams.start = trimStart;
+        videoParams.end = trimEnd;
+        videoParams.mute = muted;
+        phase = "encoding";
+        encodePercent = 0;
+        videoTranscoder.composeVideoStory(videoParams);
     }
 
     function startUpload(path) {
@@ -229,8 +300,10 @@ Page {
         } else if (privacyMode === "customAudience") {
             ids = appSettings.storyCustomAudienceUserIds();
         }
-        tdLibWrapper.postVideoStory(selfId.toString(), path, videoDurationS, captionField.text, 86400,
-                                    tdMode, ids, allowScreenshots, postToProfile);
+        // Durata e copertina riferite al video GIA' tagliato.
+        tdLibWrapper.postVideoStory(selfId.toString(), path, trimmedDuration, captionField.text, 86400,
+                                    tdMode, ids, allowScreenshots, postToProfile,
+                                    Math.max(0, coverTime - trimStart));
     }
 
     // Annullamento (back gesture): se sta convertendo, ferma ffmpeg.
@@ -246,6 +319,10 @@ Page {
         onError: {
             appNotification.show(qsTr("Video conversion failed."));
             composePage.phase = "compose";
+        }
+        onStoryFrameReady: {
+            composePage.framePath = framePath;
+            composePage.updateColors();
         }
     }
 
@@ -299,6 +376,8 @@ Page {
 
     SilicaFlickable {
         anchors.fill: parent
+        // Sulla tela il dito sposta il contenuto: la pagina non deve scorrere.
+        interactive: !canvasDrag.pressed && !canvasPinch.pinch.active
         contentHeight: column.height + Theme.paddingLarge
 
         Column {
@@ -310,103 +389,200 @@ Page {
                 title: qsTr("New story")
             }
 
-            // ---- Anteprima (solo quando un media è scelto) ----
+            // ---- Tela 9:16 (solo quando un media è scelto) ----
+            // Un dito sposta, due dita ingrandiscono, doppio tocco alterna
+            // «adatta» e «riempi». Cio' che si vede e' cio' che viene pubblicato.
             Item {
-                id: previewArea
+                id: canvasArea
                 width: parent.width
                 visible: composePage.mediaPath !== ""
-                height: visible ? composePage.height * 0.45 : 0
-                clip: true
+                height: visible ? canvasFrame.height : 0
 
-                // Anteprima FOTO. Ruotata (EXIF + manuale): a 90°/270° scambio
-                // width/height per restare dentro il riquadro con PreserveAspectFit,
-                // poi rotation attorno al centro.
-                Image {
-                    anchors.centerIn: parent
-                    width: composePage.previewSwapped ? parent.height : parent.width
-                    height: composePage.previewSwapped ? parent.width : parent.height
-                    rotation: composePage.previewRotation
-                    fillMode: Image.PreserveAspectFit
-                    asynchronous: true
-                    source: (composePage.mediaPath !== "" && !composePage.isVideo) ? "file://" + composePage.mediaPath : ""
-                    visible: composePage.mediaPath !== "" && !composePage.isVideo
-                }
+                Item {
+                    id: canvasFrame
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    height: Math.min(composePage.height * 0.55,
+                                     (canvasArea.width - 2 * Theme.horizontalPageMargin) * 16 / 9)
+                    width: Math.round(height * 9 / 16)
+                    clip: true
 
-                // Anteprima VIDEO via thumbnailer di sistema (daemon thumbnaild-video,
-                // fuori processo): genera il frame come fa la Galleria, SENZA aprire
-                // il decoder HW nel nostro processo — quindi nessun teardown che impalli
-                // la UI. La miniatura è già dritta (il daemon rispetta l'orientamento),
-                // perciò applico solo la rotazione manuale (previewRotation = userRotation
-                // per i video) con lo stesso swap width/height delle foto.
-                Thumbnail {
-                    anchors.centerIn: parent
-                    width: composePage.previewSwapped ? parent.height : parent.width
-                    height: composePage.previewSwapped ? parent.width : parent.height
-                    rotation: composePage.previewRotation
-                    fillMode: Thumbnail.PreserveAspectFit
-                    sourceSize.width: width
-                    sourceSize.height: height
-                    priority: Thumbnail.HighPriority
-                    mimeType: "video/mp4"
-                    source: (composePage.mediaPath !== "" && composePage.isVideo) ? "file://" + composePage.mediaPath : ""
-                    visible: composePage.mediaPath !== "" && composePage.isVideo
-                }
-
-                Rectangle {
-                    anchors.centerIn: parent
-                    visible: composePage.mediaPath !== "" && composePage.isVideo
-                    width: Theme.iconSizeLarge
-                    height: width
-                    radius: width / 2
-                    color: Theme.rgba("black", 0.4)
-                    Image {
-                        anchors.centerIn: parent
-                        width: Theme.iconSizeMedium
-                        height: width
-                        sourceSize.width: width
-                        sourceSize.height: width
-                        source: "image://theme/icon-m-play?white"
-                    }
-                }
-
-                // Tap per cambiare media (solo in compose).
-                BackgroundItem {
-                    anchors.fill: parent
-                    visible: composePage.phase === "compose"
-                    onClicked: composePage.isVideo ? composePage.chooseVideo() : composePage.choosePhoto()
-                    Label {
-                        anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter; bottomMargin: Theme.paddingSmall }
-                        font.pixelSize: Theme.fontSizeExtraSmall
-                        color: Theme.secondaryColor
-                        text: qsTr("Tap to change")
-                    }
-                }
-
-                // Ruota di 90° orari a ogni tap (foto e video). Sopra il tap-per-cambiare
-                // così il tocco nell'angolo ruota invece di aprire il picker.
-                BackgroundItem {
-                    id: rotateButton
-                    visible: composePage.phase === "compose"
-                    width: Theme.iconSizeMedium + Theme.paddingMedium
-                    height: width
-                    anchors {
-                        top: parent.top
-                        right: parent.right
-                        margins: Theme.paddingMedium
-                    }
-                    onClicked: composePage.userRotation = (composePage.userRotation + 90) % 360
+                    // Sfondo sfumato coi colori dominanti.
                     Rectangle {
                         anchors.fill: parent
-                        radius: width / 2
-                        color: Theme.rgba("black", rotateButton.highlighted ? 0.6 : 0.4)
+                        visible: composePage.backgroundMode === "gradient"
+                        gradient: Gradient {
+                            GradientStop { position: 0.0; color: composePage.colorTop }
+                            GradientStop { position: 1.0; color: composePage.colorBottom }
+                        }
                     }
+
+                    // Sfondo sfocato: il contenuto stesso a tutta tela.
+                    Item {
+                        id: blurSource
+                        anchors.fill: parent
+                        visible: false
+                        Image {
+                            anchors.centerIn: parent
+                            readonly property bool swapped: (composePage.userRotation % 180) !== 0
+                            readonly property real coverScale: (implicitWidth > 0 && implicitHeight > 0)
+                                ? Math.max(parent.width / (swapped ? implicitHeight : implicitWidth),
+                                           parent.height / (swapped ? implicitWidth : implicitHeight))
+                                : 1
+                            width: implicitWidth * coverScale
+                            height: implicitHeight * coverScale
+                            rotation: composePage.userRotation
+                            source: composePage.backgroundMode === "blur" ? composePage.canvasSource : ""
+                            sourceSize.width: 256
+                            sourceSize.height: 256
+                            autoTransform: true
+                            asynchronous: true
+                            smooth: true
+                        }
+                    }
+                    FastBlur {
+                        anchors.fill: parent
+                        visible: composePage.backgroundMode === "blur"
+                        source: blurSource
+                        radius: 64
+                    }
+                    Rectangle {
+                        anchors.fill: parent
+                        visible: composePage.backgroundMode === "blur"
+                        color: Qt.rgba(0, 0, 0, 0.24)
+                    }
+
+                    // Il contenuto: dimensioni «dritte» (dopo EXIF e rotazione utente),
+                    // scala = adatta × zoom, centro spostato di offset.
                     Image {
+                        id: canvasContent
+                        readonly property bool swapped: (composePage.userRotation % 180) !== 0
+                        readonly property real uprightWidth: swapped ? implicitHeight : implicitWidth
+                        readonly property real uprightHeight: swapped ? implicitWidth : implicitHeight
+                        readonly property real fitScale: (uprightWidth > 0 && uprightHeight > 0)
+                            ? Math.min(canvasFrame.width / uprightWidth, canvasFrame.height / uprightHeight) : 1
+                        readonly property real displayScale: fitScale * composePage.zoom
+                        width: implicitWidth * displayScale
+                        height: implicitHeight * displayScale
+                        x: canvasFrame.width * (0.5 + composePage.offsetX) - width / 2
+                        y: canvasFrame.height * (0.5 + composePage.offsetY) - height / 2
+                        rotation: composePage.userRotation
+                        source: composePage.canvasSource
+                        // La foto: EXIF applicato qui come in C++ (QImageReader autoTransform).
+                        autoTransform: true
+                        sourceSize.width: 1080
+                        sourceSize.height: 1080
+                        asynchronous: true
+                        smooth: true
+                    }
+
+                    BusyIndicator {
                         anchors.centerIn: parent
-                        width: Theme.iconSizeMedium
-                        height: width
-                        sourceSize.width: width
-                        sourceSize.height: width
-                        source: "image://theme/icon-m-rotate?white"
+                        size: BusyIndicatorSize.Medium
+                        running: composePage.isVideo && composePage.framePath === ""
+                    }
+
+                    PinchArea {
+                        id: canvasPinch
+                        anchors.fill: parent
+                        enabled: composePage.phase === "compose"
+                        property real startZoom: 1
+                        onPinchStarted: startZoom = composePage.zoom
+                        onPinchUpdated: {
+                            composePage.zoom = Math.max(0.3, Math.min(6, startZoom * pinch.scale));
+                            composePage.offsetX += (pinch.center.x - pinch.previousCenter.x) / canvasFrame.width;
+                            composePage.offsetY += (pinch.center.y - pinch.previousCenter.y) / canvasFrame.height;
+                        }
+
+                        MouseArea {
+                            id: canvasDrag
+                            anchors.fill: parent
+                            preventStealing: true
+                            property real lastX
+                            property real lastY
+                            onPressed: { lastX = mouse.x; lastY = mouse.y }
+                            onPositionChanged: {
+                                composePage.offsetX += (mouse.x - lastX) / canvasFrame.width;
+                                composePage.offsetY += (mouse.y - lastY) / canvasFrame.height;
+                                lastX = mouse.x;
+                                lastY = mouse.y;
+                            }
+                            onDoubleClicked: {
+                                var fill = composePage.fillZoom();
+                                var isFit = Math.abs(composePage.zoom - 1) < 0.01
+                                            && Math.abs(composePage.offsetX) < 0.001
+                                            && Math.abs(composePage.offsetY) < 0.001;
+                                composePage.zoom = isFit ? fill : 1;
+                                composePage.offsetX = 0;
+                                composePage.offsetY = 0;
+                            }
+                        }
+                    }
+                }
+                Rectangle {
+                    anchors.fill: canvasFrame
+                    color: "transparent"
+                    border.width: 1
+                    border.color: Theme.rgba(Theme.primaryColor, 0.3)
+                }
+            }
+
+            // ---- Strumenti della tela ----
+            Flow {
+                id: canvasTools
+                visible: composePage.mediaPath !== "" && composePage.phase === "compose"
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                spacing: Theme.paddingMedium
+
+                Repeater {
+                    model: [
+                        { "key": "fit",      "label": qsTr("Fit") },
+                        { "key": "fill",     "label": qsTr("Fill") },
+                        { "key": "gradient", "label": qsTr("Gradient") },
+                        { "key": "blur",     "label": qsTr("Blur") },
+                        { "key": "rotate",   "label": qsTr("Rotate") },
+                        { "key": "change",   "label": composePage.isVideo ? qsTr("Change video") : qsTr("Change photo") }
+                    ]
+                    delegate: BackgroundItem {
+                        id: toolPill
+                        readonly property bool active:
+                            (modelData.key === "gradient" && composePage.backgroundMode === "gradient")
+                            || (modelData.key === "blur" && composePage.backgroundMode === "blur")
+                            || (modelData.key === "fit" && Math.abs(composePage.zoom - 1) < 0.01
+                                && Math.abs(composePage.offsetX) < 0.001 && Math.abs(composePage.offsetY) < 0.001)
+                            || (modelData.key === "fill" && Math.abs(composePage.zoom - composePage.fillZoom()) < 0.01
+                                && Math.abs(composePage.zoom - 1) >= 0.01
+                                && Math.abs(composePage.offsetX) < 0.001 && Math.abs(composePage.offsetY) < 0.001)
+                        width: toolLabel.implicitWidth + 2 * Theme.paddingLarge
+                        height: Theme.itemSizeExtraSmall * 0.8
+                        onClicked: {
+                            if (modelData.key === "fit") {
+                                composePage.zoom = 1; composePage.offsetX = 0; composePage.offsetY = 0;
+                            } else if (modelData.key === "fill") {
+                                composePage.zoom = composePage.fillZoom(); composePage.offsetX = 0; composePage.offsetY = 0;
+                            } else if (modelData.key === "gradient" || modelData.key === "blur") {
+                                composePage.backgroundMode = modelData.key;
+                            } else if (modelData.key === "rotate") {
+                                composePage.userRotation = (composePage.userRotation + 90) % 360;
+                                composePage.zoom = 1; composePage.offsetX = 0; composePage.offsetY = 0;
+                                composePage.updateColors();
+                            } else if (modelData.key === "change") {
+                                if (composePage.isVideo) composePage.chooseVideo(); else composePage.choosePhoto();
+                            }
+                        }
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: height / 2
+                            color: toolPill.active ? Theme.rgba(Theme.highlightBackgroundColor, 0.5)
+                                                   : Theme.rgba(Theme.highlightBackgroundColor, toolPill.highlighted ? 0.35 : 0.15)
+                        }
+                        Label {
+                            id: toolLabel
+                            anchors.centerIn: parent
+                            text: modelData.label
+                            font.pixelSize: Theme.fontSizeSmall
+                            color: toolPill.active || toolPill.highlighted ? Theme.highlightColor : Theme.primaryColor
+                        }
                     }
                 }
             }
@@ -457,21 +633,143 @@ Page {
                 }
             }
 
-            // ---- Durata video / avviso troppo lungo ----
-            Label {
+            // ---- Taglio, copertina e audio del video ----
+            // Barra della durata intera: le due maniglie delimitano la parte
+            // pubblicata (al massimo 60 s). La copertina ha un cursore suo, sotto:
+            // un pallino sulla stessa barra a 0:00 stava sopra la maniglia d'inizio
+            // e non si vedeva (21/12).
+            Column {
+                id: videoTools
+                visible: composePage.isVideo && composePage.mediaPath !== "" && composePage.phase === "compose"
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * Theme.horizontalPageMargin
-                visible: composePage.isVideo && composePage.mediaPath !== "" && composePage.phase === "compose"
-                font.pixelSize: Theme.fontSizeSmall
-                color: composePage.videoTooLong ? Theme.errorColor : Theme.secondaryColor
-                text: {
-                    if (!composePage.videoDurationKnown) return qsTr("Reading video…");
-                    if (composePage.videoTooLong)
-                        return qsTr("Video too long: %1 (max %2)")
-                                .arg(composePage.fmtDuration(composePage.videoDurationS))
-                                .arg(composePage.fmtDuration(composePage.maxVideoDurationS));
-                    return qsTr("Duration: %1").arg(composePage.fmtDuration(composePage.videoDurationS));
+                spacing: Theme.paddingSmall
+
+                Label {
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.secondaryColor
+                    text: !composePage.videoDurationKnown
+                          ? qsTr("Reading video…")
+                          : qsTr("Trim: %1 – %2 (%3)")
+                              .arg(composePage.fmtDuration(composePage.trimStart))
+                              .arg(composePage.fmtDuration(composePage.trimEnd))
+                              .arg(composePage.fmtDuration(composePage.trimmedDuration))
                 }
+
+                Item {
+                    id: trimBar
+                    width: parent.width
+                    height: Theme.itemSizeSmall
+                    visible: composePage.videoDurationKnown
+                    readonly property real handleSize: Theme.paddingLarge * 1.5
+                    readonly property real trackX: handleSize / 2
+                    readonly property real trackWidth: width - handleSize
+                    readonly property real total: Math.max(0.001, composePage.videoDurationS)
+                    function xOf(t) { return trackX + trackWidth * t / total }
+                    function tOf(x) { return Math.max(0, Math.min(total, (x - trackX) / trackWidth * total)) }
+
+                    // Binario intero e parte selezionata.
+                    Rectangle {
+                        x: trimBar.trackX; width: trimBar.trackWidth
+                        anchors.verticalCenter: parent.verticalCenter
+                        height: Theme.paddingSmall
+                        radius: height / 2
+                        color: Theme.rgba(Theme.primaryColor, 0.2)
+                    }
+                    Rectangle {
+                        x: trimBar.xOf(composePage.trimStart)
+                        width: trimBar.xOf(composePage.trimEnd) - x
+                        anchors.verticalCenter: parent.verticalCenter
+                        height: Theme.paddingSmall
+                        color: Theme.highlightColor
+                    }
+
+                    // Maniglie d'inizio e di fine. Il dito prende la piu' vicina.
+                    Repeater {
+                        model: ["start", "end"]
+                        delegate: Rectangle {
+                            readonly property real t: modelData === "start" ? composePage.trimStart
+                                                                            : composePage.trimEnd
+                            width: trimBar.handleSize * 0.45
+                            height: trimBar.handleSize * 1.4
+                            radius: width / 3
+                            x: trimBar.xOf(t) - width / 2
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: Theme.highlightColor
+                        }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        preventStealing: true
+                        property string dragging: ""
+                        onPressed: {
+                            var dStart = Math.abs(mouse.x - trimBar.xOf(composePage.trimStart));
+                            var dEnd = Math.abs(mouse.x - trimBar.xOf(composePage.trimEnd));
+                            dragging = dEnd < dStart ? "end" : "start";
+                            move(mouse.x);
+                        }
+                        onPositionChanged: move(mouse.x)
+                        onReleased: { dragging = ""; composePage.requestFrame() }
+                        onCanceled: dragging = ""
+                        function move(x) {
+                            var t = trimBar.tOf(x);
+                            var maxLen = composePage.maxVideoDurationS;
+                            if (dragging === "start") {
+                                composePage.trimStart = Math.max(composePage.trimEnd - maxLen,
+                                                                 Math.min(t, composePage.trimEnd - 1));
+                            } else if (dragging === "end") {
+                                composePage.trimEnd = Math.min(composePage.trimStart + maxLen,
+                                                               Math.max(t, composePage.trimStart + 1));
+                            }
+                            // La copertina resta dentro la parte pubblicata.
+                            var c = Math.max(composePage.trimStart, Math.min(composePage.coverTime, composePage.trimEnd - 0.05));
+                            if (c !== composePage.coverTime) composePage.coverTime = c;
+                        }
+                    }
+                }
+
+                Label {
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryColor
+                    visible: composePage.videoDurationKnown
+                    text: qsTr("Drag the ends to trim (max %1)")
+                          .arg(composePage.fmtDuration(composePage.maxVideoDurationS))
+                }
+            }
+
+            // Copertina: un fotogramma della parte pubblicata, mostrato nella tela.
+            Slider {
+                id: coverSlider
+                visible: composePage.isVideo && composePage.mediaPath !== ""
+                         && composePage.phase === "compose" && composePage.videoDurationKnown
+                width: parent.width
+                label: qsTr("Cover")
+                minimumValue: composePage.trimStart
+                maximumValue: Math.max(composePage.trimStart + 0.1, composePage.trimEnd - 0.05)
+                stepSize: 0.1
+                value: composePage.coverTime
+                valueText: composePage.fmtDuration(value)
+                onValueChanged: {
+                    if (Math.abs(value - composePage.coverTime) > 0.001) {
+                        composePage.coverTime = value;
+                        // Mentre si trascina: vale l'ultima richiesta (C++ scarta le intermedie).
+                        composePage.requestFrame();
+                    }
+                }
+            }
+
+            TextSwitch {
+                visible: composePage.isVideo && composePage.mediaPath !== "" && composePage.phase === "compose"
+                width: parent.width
+                text: qsTr("Mute")
+                description: qsTr("Publish the video without sound")
+                checked: composePage.muted
+                onCheckedChanged: composePage.muted = checked
             }
 
             TextArea {
@@ -606,16 +904,6 @@ Page {
                 x: Theme.horizontalPageMargin
                 spacing: Theme.paddingSmall
                 visible: composePage.phase !== "compose"
-
-                // Spiegazione del perché serve la conversione (solo se croppiamo).
-                Label {
-                    width: parent.width
-                    visible: composePage.needsCrop
-                    wrapMode: Text.Wrap
-                    font.pixelSize: Theme.fontSizeExtraSmall
-                    color: Theme.secondaryColor
-                    text: qsTr("Telegram stories are vertical (9:16). Your landscape video is being adapted before publishing.")
-                }
 
                 ProgressBar {
                     width: parent.width

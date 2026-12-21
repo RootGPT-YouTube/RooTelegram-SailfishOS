@@ -84,8 +84,12 @@ ListItem {
     readonly property real classicCompactColumnWidth: Math.round(Math.min(precalculatedValues.textColumnWidth,
         Math.max(Theme.itemSizeMedium,
                  userText.visible ? userText.implicitWidth : 0,
-                 messageTextDisplay.visible ? messageTextDisplay.implicitWidth : 0,
-                 messageText.visible ? messageText.implicitWidth : 0,
+                 // Anche in selezione si misura il testo NORMALE (nascosto, ma la
+                 // sua implicitWidth resta quella naturale): la TextArea della
+                 // selezione ha width = larghezza della colonna, quindi la sua
+                 // implicitWidth e' gia' «andata a capo» e il calcolo si chiudeva
+                 // in cerchio sul minimo ⇒ fumetto stretto, una lettera per riga.
+                 messageTextDisplay.text !== "" ? messageTextDisplay.implicitWidth : 0,
                  messageDateText.implicitWidth) + 1))
     // Barbara: il testo del messaggio e' sempre in inchiostro del tema — MAI
     // l'accento, che qui serve solo al nome dell'autore.

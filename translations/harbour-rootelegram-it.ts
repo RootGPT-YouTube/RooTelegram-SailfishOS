@@ -4876,6 +4876,30 @@ Puoi rimuoverlo dalla tua lista. Questa rimozione è solo locale: non elimina nu
 <context>
     <name>SettingsAppearance</name>
     <message>
+        <source>Enable NEON</source>
+        <translation>Abilita NEON</translation>
+    </message>
+    <message>
+        <source>The RooTelegram title, and in the Neon theme also titles and menus, shine like neon signs</source>
+        <translation>La scritta RooTelegram, e nel tema Neon anche titoli e menu, si accendono come insegne al neon</translation>
+    </message>
+    <message>
+        <source>NEON color follows the theme</source>
+        <translation>Colore del NEON segue il tema</translation>
+    </message>
+    <message>
+        <source>Uses the highlight color of the ambience. When off, you choose one color for dark ambiences and one for light ones</source>
+        <translation>Usa il colore d&apos;evidenziazione dell&apos;ambience. Se è spento, scegli un colore per le ambience scure e uno per quelle chiare</translation>
+    </message>
+    <message>
+        <source>Color with a dark ambience</source>
+        <translation>Colore con ambience scura</translation>
+    </message>
+    <message>
+        <source>Color with a light ambience</source>
+        <translation>Colore con ambience chiara</translation>
+    </message>
+    <message>
         <source>Appearance</source>
         <translation>Aspetto</translation>
     </message>
@@ -5715,16 +5739,64 @@ Puoi rimuoverlo dalla tua lista. Questa rimozione è solo locale: non elimina nu
 <context>
     <name>StoryComposeDialog</name>
     <message>
+        <source>Fit</source>
+        <translation>Adatta</translation>
+    </message>
+    <message>
+        <source>Fill</source>
+        <translation>Riempi</translation>
+    </message>
+    <message>
+        <source>Gradient</source>
+        <translation>Sfumato</translation>
+    </message>
+    <message>
+        <source>Blur</source>
+        <translation>Sfocato</translation>
+    </message>
+    <message>
+        <source>Rotate</source>
+        <translation>Ruota</translation>
+    </message>
+    <message>
+        <source>Change video</source>
+        <translation>Cambia video</translation>
+    </message>
+    <message>
+        <source>Change photo</source>
+        <translation>Cambia foto</translation>
+    </message>
+    <message>
+        <source>Could not prepare the photo.</source>
+        <translation>Impossibile preparare la foto.</translation>
+    </message>
+    <message>
+        <source>Trim: %1 – %2 (%3)</source>
+        <translation>Taglio: %1 – %2 (%3)</translation>
+    </message>
+    <message>
+        <source>Drag the ends to trim (max %1)</source>
+        <translation>Trascina le estremità per tagliare (max %1)</translation>
+    </message>
+    <message>
+        <source>Cover</source>
+        <translation>Copertina</translation>
+    </message>
+    <message>
+        <source>Mute</source>
+        <translation>Senza audio</translation>
+    </message>
+    <message>
+        <source>Publish the video without sound</source>
+        <translation>Pubblica il video senza suono</translation>
+    </message>
+    <message>
         <source>Publish</source>
         <translation>Pubblica</translation>
     </message>
     <message>
         <source>New story</source>
         <translation>Nuova storia</translation>
-    </message>
-    <message>
-        <source>Tap to change</source>
-        <translation>Tocca per cambiare</translation>
     </message>
     <message>
         <source>Caption</source>
@@ -5737,14 +5809,6 @@ Puoi rimuoverlo dalla tua lista. Questa rimozione è solo locale: non elimina nu
     <message>
         <source>Reading video…</source>
         <translation>Lettura video…</translation>
-    </message>
-    <message>
-        <source>Video too long: %1 (max %2)</source>
-        <translation>Video troppo lungo: %1 (max %2)</translation>
-    </message>
-    <message>
-        <source>Duration: %1</source>
-        <translation>Durata: %1</translation>
     </message>
     <message>
         <source>Cannot determine your account.</source>
@@ -5765,10 +5829,6 @@ Puoi rimuoverlo dalla tua lista. Questa rimozione è solo locale: non elimina nu
     <message>
         <source>Could not post story.</source>
         <translation>Impossibile pubblicare la storia.</translation>
-    </message>
-    <message>
-        <source>Telegram stories are vertical (9:16). Your landscape video is being adapted before publishing.</source>
-        <translation>Le storie Telegram sono verticali (9:16). Il tuo video orizzontale verrà adattato prima della pubblicazione.</translation>
     </message>
     <message>
         <source>Converting video</source>

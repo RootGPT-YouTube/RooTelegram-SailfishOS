@@ -526,7 +526,7 @@ Page {
             Label {
                 anchors.centerIn: parent; text: qsTr("Refresh"); font.italic: forumTopicsPage.neon
                 color: forumTopicsPage.neon ? (parent.highlighted ? "#fff3e6" : "#ffffff") : (parent.highlighted ? Theme.highlightColor : Theme.primaryColor)
-                layer.enabled: forumTopicsPage.neon
+                layer.enabled: forumTopicsPage.neon && NeonStyle.enabled
                 layer.effect: Glow { color: "#ffffff"; radius: 6; samples: 13; spread: 0.2; transparentBorder: true }
             }
         }
@@ -536,7 +536,7 @@ Page {
             Label {
                 anchors.centerIn: parent; text: qsTr("Create Topic"); font.italic: forumTopicsPage.neon
                 color: forumTopicsPage.neon ? (parent.highlighted ? "#fff3e6" : "#ffffff") : (parent.highlighted ? Theme.highlightColor : Theme.primaryColor)
-                layer.enabled: forumTopicsPage.neon
+                layer.enabled: forumTopicsPage.neon && NeonStyle.enabled
                 layer.effect: Glow { color: "#ffffff"; radius: 6; samples: 13; spread: 0.2; transparentBorder: true }
             }
         }
@@ -546,7 +546,7 @@ Page {
             Label {
                 anchors.centerIn: parent; text: qsTr("Disable Topics"); font.italic: forumTopicsPage.neon
                 color: forumTopicsPage.neon ? (parent.highlighted ? "#fff3e6" : "#ffffff") : (parent.highlighted ? Theme.highlightColor : Theme.primaryColor)
-                layer.enabled: forumTopicsPage.neon
+                layer.enabled: forumTopicsPage.neon && NeonStyle.enabled
                 layer.effect: Glow { color: "#ffffff"; radius: 6; samples: 13; spread: 0.2; transparentBorder: true }
             }
         }
@@ -962,7 +962,8 @@ Page {
 
                 Label {
                     id: topicsTitleHalo
-                    visible: forumTopicsPage.neon
+                    // Neon con «Abilita NEON» acceso (Impostazioni > Aspetto).
+                    visible: forumTopicsPage.neon && NeonStyle.enabled
                     anchors { right: parent.right; rightMargin: Theme.horizontalPageMargin; bottom: parent.verticalCenter }
                     width: Math.min(implicitWidth, topicsHeader.width - 2 * Theme.horizontalPageMargin)
                     horizontalAlignment: Text.AlignRight
@@ -973,10 +974,10 @@ Page {
                     font.italic: forumTopicsPage.neon
                     truncationMode: TruncationMode.Elide
                     maximumLineCount: 1
-                    color: "#e65000"
-                    layer.enabled: forumTopicsPage.neon
+                    color: NeonStyle.haloColor
+                    layer.enabled: forumTopicsPage.neon && NeonStyle.enabled
                     layer.effect: Glow {
-                        color: "#e65000"
+                        color: NeonStyle.haloColor
                         radius: 18
                         samples: 37
                         spread: 0.30
@@ -995,10 +996,10 @@ Page {
                     font.italic: forumTopicsPage.neon
                     truncationMode: TruncationMode.Elide
                     maximumLineCount: 1
-                    color: forumTopicsPage.neon ? "#fff3e6" : Theme.highlightColor
-                    layer.enabled: forumTopicsPage.neon
+                    color: forumTopicsPage.neon ? NeonStyle.titleColor : Theme.highlightColor
+                    layer.enabled: forumTopicsPage.neon && NeonStyle.enabled
                     layer.effect: Glow {
-                        color: "#ff9a3d"
+                        color: NeonStyle.coreGlowColor
                         radius: 6
                         samples: 13
                         spread: 0.55
@@ -1041,13 +1042,13 @@ Page {
                 }
                 Label {
                     id: createTopicHalo
-                    visible: forumTopicsPage.neon
+                    visible: forumTopicsPage.neon && NeonStyle.enabled
                     anchors.centerIn: createTopicCard
                     text: qsTr("Create Topic")
                     font.family: Theme.fontFamilyHeading
                     font.italic: forumTopicsPage.neon
                     color: "#ffffff"
-                    layer.enabled: forumTopicsPage.neon
+                    layer.enabled: forumTopicsPage.neon && NeonStyle.enabled
                     layer.effect: Glow {
                         color: "#ffffff"
                         radius: 12
@@ -1238,7 +1239,7 @@ Page {
                     color: forumTopicsPage.neon ? "#ffffff" : Theme.primaryColor
                     truncationMode: TruncationMode.Fade
                     maximumLineCount: 1
-                    layer.enabled: forumTopicsPage.neon
+                    layer.enabled: forumTopicsPage.neon && NeonStyle.enabled
                     layer.effect: Glow { color: "#ffffff"; radius: 6; samples: 13; spread: 0.2; transparentBorder: true }
                 }
 

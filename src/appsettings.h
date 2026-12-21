@@ -58,6 +58,13 @@ class AppSettings : public QObject {
     // Barbara: alone (Glow) sui titoli. Ha effetto solo con ambience scura;
     // spegnerlo aiuta sui device lenti.
     Q_PROPERTY(bool barbaraGlowTitles READ barbaraGlowTitles WRITE setBarbaraGlowTitles NOTIFY barbaraGlowTitlesChanged)
+    // Scritta «R∞Telegram» della home nei temi che la disegnano al neon (Neon e
+    // Classic): neon acceso o no, colore dall'ambience o scelto dall'utente
+    // (uno per l'ambience scura e uno per quella chiara).
+    Q_PROPERTY(bool brandNeonEnabled READ brandNeonEnabled WRITE setBrandNeonEnabled NOTIFY brandNeonChanged)
+    Q_PROPERTY(bool brandNeonFollowsTheme READ brandNeonFollowsTheme WRITE setBrandNeonFollowsTheme NOTIFY brandNeonChanged)
+    Q_PROPERTY(QString brandNeonColorDark READ brandNeonColorDark WRITE setBrandNeonColorDark NOTIFY brandNeonChanged)
+    Q_PROPERTY(QString brandNeonColorLight READ brandNeonColorLight WRITE setBrandNeonColorLight NOTIFY brandNeonChanged)
     // Quando true, chiudere/minimizzare l'app NON riporta lo stack alla Home:
     // riaprendo si resta nella chat aperta. Default false = comportamento storico.
     Q_PROPERTY(bool keepCurrentChatOnMinimize READ keepCurrentChatOnMinimize WRITE setKeepCurrentChatOnMinimize NOTIFY keepCurrentChatOnMinimizeChanged)
@@ -109,6 +116,15 @@ public:
 
     bool barbaraGlowTitles() const;
     void setBarbaraGlowTitles(bool enable);
+
+    bool brandNeonEnabled() const;
+    void setBrandNeonEnabled(bool enable);
+    bool brandNeonFollowsTheme() const;
+    void setBrandNeonFollowsTheme(bool follow);
+    QString brandNeonColorDark() const;
+    void setBrandNeonColorDark(const QString &color);
+    QString brandNeonColorLight() const;
+    void setBrandNeonColorLight(const QString &color);
 
     // Videomessaggi: rotazione scelta dall'utente (0/90/180/270), una per chiave
     // (fotocamera + mirino o file). Serve dove il porting dichiara male il sensore.
@@ -252,6 +268,7 @@ signals:
     void appThemeChanged();
     void useNeonThemeChanged();
     void barbaraGlowTitlesChanged();
+    void brandNeonChanged();
     void keepCurrentChatOnMinimizeChanged();
     void permissionsChanged(const QString &permission, bool granted);
     void lastSeenVersionChanged();

@@ -199,6 +199,92 @@ AccordionItem {
                 onClicked: pageStack.push(Qt.resolvedUrl("../../pages/ChatBackgroundsPage.qml"))
             }
 
+            // Scritta «R∞Telegram» della home al neon: vale per i temi che la
+            // disegnano cosi' (Neon e Classic), quindi compare solo con quelli.
+            TextSwitch {
+                id: brandNeonSwitch
+                readonly property bool neonBrandTheme: appSettings.useNeonTheme || BarbaraTheme.classic
+                width: parent.columnWidth
+                visible: neonBrandTheme
+                checked: appSettings.brandNeonEnabled
+                text: qsTr("Enable NEON")
+                description: qsTr("The RooTelegram title, and in the Neon theme also titles and menus, shine like neon signs")
+                automaticCheck: false
+                onClicked: {
+                    heightBehavior.enabled = true
+                    appSettings.brandNeonEnabled = !checked
+                }
+            }
+
+            TextSwitch {
+                width: parent.columnWidth
+                visible: brandNeonSwitch.neonBrandTheme
+                checked: appSettings.brandNeonFollowsTheme
+                text: qsTr("NEON color follows the theme")
+                description: qsTr("Uses the highlight color of the ambience. When off, you choose one color for dark ambiences and one for light ones")
+                automaticCheck: false
+                onClicked: {
+                    heightBehavior.enabled = true
+                    appSettings.brandNeonFollowsTheme = !checked
+                }
+            }
+
+            // Colori a scelta: due file di pastiglie, una per ambience scura e una
+            // per ambience chiara. Il primo (arancio) e' il neon storico del tema Neon.
+            Repeater {
+                model: [
+                    { "light": false, "label": qsTr("Color with a dark ambience") },
+                    { "light": true, "label": qsTr("Color with a light ambience") }
+                ]
+                delegate: Column {
+                    id: neonColorRow
+                    readonly property bool forLight: modelData.light
+                    readonly property string current: forLight ? appSettings.brandNeonColorLight
+                                                               : appSettings.brandNeonColorDark
+                    width: parent.columnWidth
+                    visible: brandNeonSwitch.neonBrandTheme && !appSettings.brandNeonFollowsTheme
+                    spacing: Theme.paddingSmall
+                    bottomPadding: Theme.paddingMedium
+
+                    Label {
+                        x: Theme.horizontalPageMargin
+                        width: parent.width - 2 * Theme.horizontalPageMargin
+                        text: modelData.label
+                        color: Theme.highlightColor
+                        wrapMode: Text.Wrap
+                    }
+
+                    Flow {
+                        x: Theme.horizontalPageMargin
+                        width: parent.width - 2 * Theme.horizontalPageMargin
+                        spacing: Theme.paddingMedium
+                        Repeater {
+                            model: ["#ff9a3d", "#ff4d4d", "#ff4fd8", "#b46bff",
+                                    "#3390ec", "#3de0ff", "#3dd67a", "#ffd23d"]
+                            delegate: Rectangle {
+                                readonly property bool chosen: neonColorRow.current.toLowerCase() === modelData
+                                width: Theme.itemSizeExtraSmall * 0.75
+                                height: width
+                                radius: width / 2
+                                color: modelData
+                                border.width: chosen ? Math.round(Theme.paddingSmall * 0.75) : 1
+                                border.color: chosen ? Theme.primaryColor : Theme.rgba(Theme.primaryColor, 0.3)
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: {
+                                        if (neonColorRow.forLight) {
+                                            appSettings.brandNeonColorLight = modelData
+                                        } else {
+                                            appSettings.brandNeonColorDark = modelData
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             // Interruttore proprio di Barbara: l'alone sui titoli ha effetto solo con
             // ambience scura, e si puo' spegnere del tutto (utile su device lenti).
             TextSwitch {
