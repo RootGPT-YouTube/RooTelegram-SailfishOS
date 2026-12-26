@@ -396,7 +396,7 @@ int main(int argc, char *argv[])
     // T0 wire-up: il CallManager si aggancia a TDLibWrapper (callUpdated /
     // callSignalingDataReceived) e gestirà tgcalls. Nessun effetto finché
     // l'UI non lo attiva (callBackendAvailable resta false).
-    CallManager callManager(tdLibWrapper, mceInterface, app.data());
+    CallManager callManager(tdLibWrapper, mceInterface, appSettings, app.data());
     Q_UNUSED(callManager);
     // V1 videochiamate: sonda di cattura camera, esposta a QML per il test sul
     // device (DebugPage). Standalone, non tocca il path delle chiamate audio.

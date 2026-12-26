@@ -51,7 +51,7 @@ public:
         }
         if (m_renderer) {
             QMetaObject::invokeMethod(m_renderer, "presentImage", Qt::QueuedConnection,
-                                      Q_ARG(QImage, img));
+                                      Q_ARG(QImage, img), Q_ARG(int, int(frame.id())));
         }
     }
 
@@ -99,13 +99,14 @@ void CallVideoRenderer::reset()
         m_surface->stop();
     }
     m_size = QSize();
+    m_frameId = 0;
     if (m_hasFrame) {
         m_hasFrame = false;
         emit hasFrameChanged();
     }
 }
 
-void CallVideoRenderer::presentImage(const QImage &image)
+void CallVideoRenderer::presentImage(const QImage &image, int frameId)
 {
     if (!m_surface || image.isNull()) {
         return;
@@ -117,6 +118,10 @@ void CallVideoRenderer::presentImage(const QImage &image)
         QVideoSurfaceFormat fmt(image.size(), QVideoFrame::Format_RGB32);
         m_surface->start(fmt);
         m_size = image.size();
+    }
+    if (m_frameId != frameId) {
+        m_frameId = frameId;
+        emit frameIdChanged();
     }
     m_surface->present(QVideoFrame(image));
     if (!m_hasFrame) {

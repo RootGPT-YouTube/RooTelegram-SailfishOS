@@ -42,6 +42,15 @@ public:
     // Ultima risoluzione nota (0,0 finché non arriva il primo frame).
     std::pair<int, int> resolution() const;
 
+    // Correzione dell'utente (0/90/180/270) da sommare alla rotazione prevista per
+    // quella fotocamera: serve dove il sensore e' montato diversamente. Vale subito,
+    // anche a chiamata in corso, e per ogni grabber creato dopo.
+    static void setUserRotation(bool front, int degrees);
+
+    // Id messo su ogni frame per dire da quale fotocamera arriva: l'anteprima cambia
+    // specchio col primo frame della fotocamera nuova, non al tocco del pulsante.
+    enum FrameSource { FrontFrame = 1, BackFrame = 2 };
+
     // Chiamata dalla surface sul thread di delivery: converte e inoltra.
     // Pubblica (niente friend con `::`, che confonde moc).
     void handleFrame(const QVideoFrame &frame);
@@ -61,9 +70,11 @@ private:
     QMutex m_cbMutex;
     std::atomic<int> m_width;
     std::atomic<int> m_height;
-    // Rotazione (gradi) da segnalare nel frame: frontale 270, posteriore 90
-    // (i due sensori dell'Xperia sono montati a 180° l'uno dall'altro).
-    std::atomic<int> m_rotation;
+    // Fotocamera in uso: decide la rotazione segnalata nel frame (vedi frameRotation).
+    std::atomic<bool> m_front;
+    static std::atomic<int> s_userRotationFront;
+    static std::atomic<int> s_userRotationBack;
+    int frameRotation() const;
     unsigned m_frameCount;   // diagnostica freeze: log throttle (~1/s)
 };
 

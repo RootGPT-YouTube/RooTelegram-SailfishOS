@@ -249,6 +249,27 @@ void AppSettings::setVideoNoteRotation(const QString &key, int degrees)
     settings.setValue("videoNoteRotation/" + key, ((degrees % 360) + 360) % 360);
 }
 
+int AppSettings::callCameraRotation(bool front) const
+{
+    return settings.value(front ? "callCameraRotation/front" : "callCameraRotation/back", 0).toInt();
+}
+
+void AppSettings::setCallCameraRotation(bool front, int degrees)
+{
+    settings.setValue(front ? "callCameraRotation/front" : "callCameraRotation/back",
+                      ((degrees % 360) + 360) % 360);
+}
+
+bool AppSettings::callPreviewMirrored(bool front) const
+{
+    return settings.value(front ? "callPreviewMirrored/front" : "callPreviewMirrored/back", front).toBool();
+}
+
+void AppSettings::setCallPreviewMirrored(bool front, bool mirrored)
+{
+    settings.setValue(front ? "callPreviewMirrored/front" : "callPreviewMirrored/back", mirrored);
+}
+
 bool AppSettings::keepCurrentChatOnMinimize() const
 {
     return settings.value(KEY_KEEP_CURRENT_CHAT_ON_MINIMIZE, false).toBool();

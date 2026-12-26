@@ -131,6 +131,13 @@ public:
     Q_INVOKABLE int videoNoteRotation(const QString &key) const;
     Q_INVOKABLE void setVideoNoteRotation(const QString &key, int degrees);
 
+    // Videochiamate: correzione della rotazione, una per fotocamera.
+    int callCameraRotation(bool front) const;
+    void setCallCameraRotation(bool front, int degrees);
+    // Anteprima a specchio, una per fotocamera (di norma solo la frontale).
+    bool callPreviewMirrored(bool front) const;
+    void setCallPreviewMirrored(bool front, bool mirrored);
+
     bool keepCurrentChatOnMinimize() const;
     void setKeepCurrentChatOnMinimize(bool enable);
 

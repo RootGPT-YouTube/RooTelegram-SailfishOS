@@ -29,6 +29,7 @@ class CallVideoRenderer;
 class TDLibWrapper;
 class SystemCallBridge;
 class MceInterface;
+class AppSettings;
 class QTimer;
 
 class CallManager : public QObject
@@ -41,23 +42,32 @@ class CallManager : public QObject
     Q_PROPERTY(bool systemCallUiActive READ systemCallUiActive CONSTANT)
     Q_PROPERTY(QObject* remoteVideo READ remoteVideo CONSTANT)
     Q_PROPERTY(QObject* localVideo READ localVideo CONSTANT)
-    // V4/V5: camera in uso (per il mirror selfie dell'anteprima locale).
+    // V4/V5: camera chiesta (true=frontale).
     Q_PROPERTY(bool frontCamera READ frontCamera NOTIFY frontCameraChanged)
+    // Anteprima locale a specchio? Segue la fotocamera che sta MANDANDO immagini.
+    Q_PROPERTY(bool previewMirrored READ previewMirrored NOTIFY previewMirroredChanged)
     // V4: il remoto sta inviando video? (false → mostriamo avatar/placeholder).
     Q_PROPERTY(bool remoteVideoActive READ remoteVideoActive NOTIFY remoteVideoActiveChanged)
 
 public:
-    explicit CallManager(TDLibWrapper *tdLibWrapper, MceInterface *mceInterface, QObject *parent = nullptr);
+    explicit CallManager(TDLibWrapper *tdLibWrapper, MceInterface *mceInterface, AppSettings *appSettings, QObject *parent = nullptr);
     ~CallManager() override;
 
     bool systemCallUiActive() const;
     QObject *remoteVideo() const;
     QObject *localVideo() const;
     bool frontCamera() const { return m_frontCamera; }
+    bool previewMirrored() const { return m_previewMirrored; }
     bool remoteVideoActive() const { return m_remoteVideoActive; }
 
     // V4: cambia fotocamera (fronte/retro) durante la videochiamata.
     Q_INVOKABLE void switchCamera();
+    // Gira di 90° in senso orario l'immagine della fotocamera in uso (anteprima e
+    // video inviato) e ricorda la scelta, per fotocamera, per le chiamate successive.
+    Q_INVOKABLE void rotateCamera();
+    // Specchia o no la propria anteprima (il video inviato non cambia); ricordato
+    // per fotocamera.
+    Q_INVOKABLE void togglePreviewMirror();
     // V4: attiva/disattiva l'invio del video (degrada a sola voce).
     Q_INVOKABLE void setVideoEnabled(bool enabled);
 
@@ -71,6 +81,7 @@ public:
 
 signals:
     void frontCameraChanged();
+    void previewMirroredChanged();
     void remoteVideoActiveChanged();
 
 private slots:
@@ -85,6 +96,10 @@ private slots:
     void handleCallSignalingDataReceived(qlonglong callId, const QByteArray &data);
 
 private:
+    // Fotocamera da cui arriva l'immagine nell'anteprima (durante il cambio e' ancora
+    // quella vecchia).
+    bool previewIsFront() const;
+    void updatePreviewMirrored();
     void stopInstance();
     void ensureInstanceForReadyCall(const QVariantMap &callState);
     // V3/V4: su Halium l'audio della videochiamata nasce MUTATO sul sink media
@@ -131,6 +146,7 @@ private:
     // la chiamata una telefonata di sistema (UI sopra il PIN, prossimita').
     SystemCallBridge *systemCallBridge;
     MceInterface *mceInterface;
+    AppSettings *appSettings;
     QTimer *m_audioUnmuteTimer;   // ritenta lo smute finché lo stream compare
     QTimer *m_displayOnTimer;     // rinnova la pausa blanking ogni ~50s
     std::unique_ptr<tgcalls::Instance> instance;
@@ -152,6 +168,7 @@ private:
     bool m_declaredToSystem = false;
     bool currentIsVideo;
     bool m_frontCamera;   // V4: camera attiva (true=frontale)
+    bool m_previewMirrored = true;
     bool m_remoteVideoActive;  // V4: il remoto invia video
     QList<QByteArray> pendingSignalingData;
     // Connessione PulseAudio in-process (void* = pa_threaded_mainloop*/pa_context*,

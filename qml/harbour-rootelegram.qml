@@ -789,6 +789,11 @@ ApplicationWindow
                 callManager.switchCamera();
             }
         }
+        function rotateCamera() {
+            if (typeof callManager !== 'undefined') {
+                callManager.rotateCamera();
+            }
+        }
         function endCall() {
             appWindow.stopRingback();
             tdLibWrapper.discardVoiceCall(callScreen.callId, false, 0, false, 0);
@@ -873,11 +878,11 @@ ApplicationWindow
             // Nascosta se il video è disattivato (V4) o non è una videochiamata.
             visible: callScreen.isVideo && callScreen.videoEnabled
             z: 1
-            // V5: mirror "selfie" dell'anteprima locale con la frontale (il video
-            // INVIATO resta non specchiato → l'altro ti vede correttamente).
+            // V5: mirror "selfie" dell'anteprima locale, di norma con la frontale (il
+            // video INVIATO resta non specchiato → l'altro ti vede correttamente).
             transform: Scale {
                 origin.x: localVideoOut.width / 2
-                xScale: (typeof callManager !== 'undefined' && callManager.frontCamera) ? -1 : 1
+                xScale: (typeof callManager !== 'undefined' && callManager.previewMirrored) ? -1 : 1
             }
         }
 
@@ -1089,8 +1094,18 @@ ApplicationWindow
             }
         }
 
-        // V4: barra di controllo a icone (sta comoda in una riga): microfono,
-        // vivavoce, cambia camera, video on/off, termina.
+        // Vivavoce in alto a sinistra, di fronte all'anteprima: la barra in basso ha
+        // l'ordine chiesto dall'utente e non lo comprende.
+        IconButton {
+            visible: callScreen.videoConnected
+            anchors { top: parent.top; left: parent.left; margins: Theme.paddingMedium }
+            icon.source: callScreen.speakerOn ? "image://theme/icon-m-speaker-on"
+                                              : "image://theme/icon-m-speaker"
+            onClicked: callScreen.toggleSpeaker()
+        }
+
+        // V4: barra di controllo a icone: microfono, video on/off, specchia,
+        // cambia fotocamera, ruota, termina.
         Row {
             id: videoControls
             visible: callScreen.videoConnected
@@ -1099,20 +1114,13 @@ ApplicationWindow
                 horizontalCenter: parent.horizontalCenter
                 bottomMargin: Theme.paddingLarge * 2
             }
-            spacing: Theme.paddingLarge
+            // Sei pulsanti: sugli schermi stretti si avvicinano invece di uscire dai bordi.
+            spacing: Math.min(Theme.paddingLarge,
+                              (parent.width - 2 * Theme.paddingMedium - 6 * Theme.itemSizeSmall) / 5)
             IconButton {
                 icon.source: callScreen.muted ? "image://theme/icon-m-mic-mute"
                                               : "image://theme/icon-m-mic"
                 onClicked: callScreen.toggleMute()
-            }
-            IconButton {
-                icon.source: callScreen.speakerOn ? "image://theme/icon-m-speaker-on"
-                                                  : "image://theme/icon-m-speaker"
-                onClicked: callScreen.toggleSpeaker()
-            }
-            IconButton {
-                icon.source: "image://theme/icon-m-flip"
-                onClicked: callScreen.switchCamera()
             }
             IconButton {
                 icon.source: "image://theme/icon-m-video"
@@ -1126,6 +1134,30 @@ ApplicationWindow
                     }
                     callScreen.toggleVideo();
                 }
+            }
+            // Specchia solo la propria anteprima: chi riceve vede sempre il verso giusto.
+            IconButton {
+                icon.source: "image://theme/icon-m-flip"
+                enabled: callScreen.videoEnabled
+                onClicked: callManager.togglePreviewMirror()
+            }
+            IconButton {
+                icon.source: "image://theme/icon-m-sync"
+                // La fotocamera nuova impiega 1-2 s a dare immagini: un secondo tocco
+                // nell'attesa riportava a quella di prima, come se non cambiasse.
+                enabled: callScreen.videoEnabled && !cameraSwitchPause.running
+                onClicked: {
+                    cameraSwitchPause.start();
+                    callScreen.switchCamera();
+                }
+                Timer { id: cameraSwitchPause; interval: 2000 }
+            }
+            // Raddrizza la propria immagine dove il sensore e' montato diversamente:
+            // 90° a tocco, ricordati per ciascuna fotocamera.
+            IconButton {
+                icon.source: "image://theme/icon-m-rotate-right"
+                enabled: callScreen.videoEnabled
+                onClicked: callScreen.rotateCamera()
             }
             IconButton {
                 icon.source: "image://theme/icon-m-call"

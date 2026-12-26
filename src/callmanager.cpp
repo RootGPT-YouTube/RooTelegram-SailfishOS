@@ -11,6 +11,7 @@
 
 #include "tdlibwrapper.h"
 #include "mceinterface.h"
+#include "appsettings.h"
 #include <QTimer>
 
 #define DEBUG_MODULE CallManager
@@ -34,6 +35,7 @@
 #include <tgcalls/VideoCaptureInterface.h>
 #include <tgcalls/StaticThreads.h>
 #include "videocalls/callvideorenderer.h"
+#include "videocalls/callcameragrabber.h"
 #include "systemcallbridge.h"
 #include <tgcalls/v2/InstanceV2Impl.h>
 #include <tgcalls/v2/InstanceV2ReferenceImpl.h>
@@ -44,10 +46,11 @@ const auto RegisterV2Instance = tgcalls::Register<tgcalls::InstanceV2Impl>();
 const auto RegisterV2ReferenceInstance = tgcalls::Register<tgcalls::InstanceV2ReferenceImpl>();
 }
 
-CallManager::CallManager(TDLibWrapper *tdLibWrapper, MceInterface *mceInterface, QObject *parent)
+CallManager::CallManager(TDLibWrapper *tdLibWrapper, MceInterface *mceInterface, AppSettings *appSettings, QObject *parent)
     : QObject(parent)
     , tdLibWrapper(tdLibWrapper)
     , mceInterface(mceInterface)
+    , appSettings(appSettings)
     , systemCallBridge(new SystemCallBridge(this))
     , m_audioUnmuteTimer(new QTimer(this))
     , m_displayOnTimer(new QTimer(this))
@@ -66,6 +69,13 @@ CallManager::CallManager(TDLibWrapper *tdLibWrapper, MceInterface *mceInterface,
     Q_UNUSED(RegisterLegacyInstance);
     Q_UNUSED(RegisterV2Instance);
     Q_UNUSED(RegisterV2ReferenceInstance);
+
+    for (bool front : { true, false }) {
+        rootelegram::CallCameraGrabber::setUserRotation(front, appSettings->callCameraRotation(front));
+    }
+    updatePreviewMirrored();
+    connect(localVideoRenderer, &rootelegram::CallVideoRenderer::frameIdChanged,
+            this, &CallManager::updatePreviewMirrored);
 
     if (!this->tdLibWrapper) {
         WARN("CallManager initialized without TDLibWrapper");
@@ -372,6 +382,39 @@ void CallManager::switchCamera()
     routeWebrtcToCallSink();
     m_audioUnmuteTimer->start();
     LOG("Video call: switched camera, front =" << m_frontCamera);
+}
+
+void CallManager::rotateCamera()
+{
+    // Se l'anteprima e' a specchio (vedi harbour-rootelegram.qml), perche' a schermo
+    // giri comunque in senso orario il frame va girato al contrario.
+    const bool front = previewIsFront();
+    const int step = m_previewMirrored ? 270 : 90;
+    const int degrees = (appSettings->callCameraRotation(front) + step) % 360;
+    appSettings->setCallCameraRotation(front, degrees);
+    rootelegram::CallCameraGrabber::setUserRotation(front, degrees);
+    LOG("Video call: camera rotation, front =" << front << "degrees =" << degrees);
+}
+
+bool CallManager::previewIsFront() const
+{
+    const int source = localVideoRenderer->frameId();
+    return source ? source == rootelegram::CallCameraGrabber::FrontFrame : m_frontCamera;
+}
+
+void CallManager::updatePreviewMirrored()
+{
+    const bool mirrored = appSettings->callPreviewMirrored(previewIsFront());
+    if (m_previewMirrored != mirrored) {
+        m_previewMirrored = mirrored;
+        emit previewMirroredChanged();
+    }
+}
+
+void CallManager::togglePreviewMirror()
+{
+    appSettings->setCallPreviewMirrored(previewIsFront(), !m_previewMirrored);
+    updatePreviewMirrored();
 }
 
 void CallManager::setVideoEnabled(bool enabled)

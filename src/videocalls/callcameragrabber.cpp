@@ -76,7 +76,7 @@ CallCameraGrabber::CallCameraGrabber(QObject *parent)
     , m_surface(nullptr)
     , m_width(0)
     , m_height(0)
-    , m_rotation(270)
+    , m_front(true)
     , m_frameCount(0)
 {
 }
@@ -122,6 +122,24 @@ std::pair<int, int> CallCameraGrabber::resolution() const
 // grabber. Entrambi vivono sul thread GUI, quindi non serve alcun lock.
 CallCameraGrabber *CallCameraGrabber::s_aperta = nullptr;
 
+std::atomic<int> CallCameraGrabber::s_userRotationFront(0);
+std::atomic<int> CallCameraGrabber::s_userRotationBack(0);
+
+void CallCameraGrabber::setUserRotation(bool front, int degrees)
+{
+    // webrtc::VideoRotation ammette solo 0/90/180/270.
+    const int quarter = ((qRound(degrees / 90.0) % 4) + 4) % 4;
+    (front ? s_userRotationFront : s_userRotationBack).store(quarter * 90);
+}
+
+int CallCameraGrabber::frameRotation() const
+{
+    // Di norma frontale e posteriore sono montate a 180° l'una dall'altra; dove non
+    // e' cosi' ci pensa la correzione scelta dall'utente col pulsante «ruota».
+    return m_front.load() ? (270 + s_userRotationFront.load()) % 360
+                          : (90 + s_userRotationBack.load()) % 360;
+}
+
 void CallCameraGrabber::start(bool front)
 {
     if (m_camera) {
@@ -131,8 +149,7 @@ void CallCameraGrabber::start(bool front)
         qWarning() << "[V3-call-camera] chiudo la camera del grabber precedente prima di aprire la mia";
         s_aperta->stop();
     }
-    // Frontale e posteriore sono montate a 180° l'una dall'altra.
-    m_rotation.store(front ? 270 : 90);
+    m_front.store(front);
     QCameraInfo chosen = QCameraInfo::defaultCamera();
     const QList<QCameraInfo> cams = QCameraInfo::availableCameras();
     const QCamera::Position wanted = front ? QCamera::FrontFace : QCamera::BackFace;
@@ -264,12 +281,13 @@ void CallCameraGrabber::handleFrame(const QVideoFrame &frame)
                    << "fmt=" << int(f.pixelFormat());
     }
 
-    // Rotazione dipendente dalla camera (270 frontale / 90 posteriore): il
-    // ricevente (e la PiP locale) raddrizzano il frame.
+    // Rotazione dipendente dalla camera: il ricevente (e la PiP locale)
+    // raddrizzano il frame.
     webrtc::VideoFrame videoFrame = webrtc::VideoFrame::Builder()
             .set_video_frame_buffer(i420)
-            .set_rotation(static_cast<webrtc::VideoRotation>(m_rotation.load()))
+            .set_rotation(static_cast<webrtc::VideoRotation>(frameRotation()))
             .set_timestamp_us(rtc::TimeMicros())
+            .set_id(m_front.load() ? FrontFrame : BackFrame)
             .build();
 
     QMutexLocker lock(&m_cbMutex);

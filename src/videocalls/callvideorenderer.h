@@ -46,14 +46,17 @@ public:
     std::shared_ptr<rtc::VideoSinkInterface<webrtc::VideoFrame>> sink();
     // Azzera lo stato (a fine chiamata): ferma la surface, hasFrame=false.
     void reset();
+    // Id dell'ultimo frame presentato (0 = nessuno): vedi CallCameraGrabber::FrameSource.
+    int frameId() const { return m_frameId; }
 
 signals:
+    void frameIdChanged();
     void videoSurfaceChanged();
     void hasFrameChanged();
 
 private slots:
     // Presenta sul thread GUI (marshallato dal thread webrtc).
-    void presentImage(const QImage &image);
+    void presentImage(const QImage &image, int frameId);
 
 private:
     class SinkBridge;
@@ -61,6 +64,7 @@ private:
     std::shared_ptr<SinkBridge> m_sink;
     QSize m_size;
     bool m_hasFrame;
+    int m_frameId = 0;
 };
 
 } // namespace rootelegram
